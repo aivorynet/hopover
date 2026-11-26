@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- MSIX manifest for the Microsoft Store. build-msix.ps1 fills the placeholders.
      IDENTITY_NAME, PUBLISHER and PUBLISHER_DISPLAY come from Partner Center > Hopover > Product identity.
-     Hopover moves a whole PC: it writes the real HKCU, AppData, scheduled tasks and firewall rules, so
-     file and registry write virtualization are off (unvirtualizedResources) and it elevates (allowElevation). -->
+     The packaged exe only copies itself to the package's LocalCache and starts that copy with UAC (runas):
+     the elevated copy runs outside the package, like the portable exe. The Store denied allowElevation and
+     unvirtualizedResources (2026-11-25), so neither is declared. -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 desktop desktop6 rescap">
+  IgnorableNamespaces="uap uap3 desktop rescap">
 
   <Identity Name="{{IDENTITY_NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="neutral" />
 
@@ -18,8 +18,6 @@
     <DisplayName>Hopover by AIVory</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
-    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
   </Properties>
 
   <Dependencies>
@@ -55,7 +53,5 @@
     <Capability Name="internetClientServer" />
     <Capability Name="privateNetworkClientServer" />
     <rescap:Capability Name="runFullTrust" />
-    <rescap:Capability Name="allowElevation" />
-    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>

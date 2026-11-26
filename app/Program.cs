@@ -73,7 +73,11 @@ namespace Hopover.App
                     bool packaged = Win32.IsPackaged();
                     if (packaged || !Win32.IsLocalFixedPath(exe))
                     {
-                        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hopover");
+                        // Packaged: the package's LocalCache, a real path that the elevated copy (outside the
+                        // package) can start from. No restricted capabilities needed (the Store denied them).
+                        string cache = packaged ? Win32.PackageLocalCache() : null;
+                        string dir = cache != null ? Path.Combine(cache, "Hopover")
+                                   : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hopover");
                         Directory.CreateDirectory(dir);
                         run = Path.Combine(dir, "Hopover.exe");
                         // The copy from an earlier run can still run (or serve the link): then one copy per build.
