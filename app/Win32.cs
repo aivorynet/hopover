@@ -39,6 +39,26 @@ namespace Hopover.App
             catch (EntryPointNotFoundException) { return false; }
         }
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetCurrentPackageFamilyName(ref int length, System.Text.StringBuilder name);
+
+        /// <summary>The package's own data folder (%LOCALAPPDATA%\Packages\&lt;family&gt;\LocalCache), or null.
+        /// Without unvirtualizedResources the package's writes to %LOCALAPPDATA%\Hopover land in a private
+        /// redirect; this folder is the same real path for the package and for processes outside it.</summary>
+        public static string PackageLocalCache()
+        {
+            try
+            {
+                int len = 0;
+                if (GetCurrentPackageFamilyName(ref len, null) != 122) return null;   // ERROR_INSUFFICIENT_BUFFER
+                var sb = new System.Text.StringBuilder(len);
+                if (GetCurrentPackageFamilyName(ref len, sb) != 0) return null;
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                    "Packages", sb.ToString(), "LocalCache");
+            }
+            catch (EntryPointNotFoundException) { return null; }
+        }
+
         public static bool IsLocalFixedPath(string path)
         {
             try
