@@ -95,4 +95,4 @@ The coffee is a thank-you. It buys no license and no extra features, and it keep
 
 Didn't work? Then you owe me nothing. [Open a ticket](https://github.com/aivorynet/hopover/issues/new) and I'll fix it.
 
-<p align="center"><sub>Made by <a href="https://aivory.net/">AIVory</a> · <a href="https://aivory.net/hopover/">Website</a>. Source available under the <a href="LICENSE.md">PolyForm Noncommercial License</a>. Build it yourself with <code>.\build.ps1</code>.</sub></p>
+<p align="center"><sub>Made by <a href="https://aivory.net/">AIVory</a> · <a href="https://aivory.net/hopover/">Website</a>. Free for everyone, also at work. Source available under the <a href="LICENSE.md">PolyForm Shield License</a>. Build it yourself with <code>.\build.ps1</code>.</sub></p>
