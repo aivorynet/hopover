@@ -14,7 +14,7 @@ namespace Hopover.App
         public const string SourceUrl = "https://github.com/aivorynet/hopover";
 
         public const string PriceLabel = "pay what you want, €5 suggested";
-        public const string LicenceName = "PolyForm Noncommercial 1.0.0";
+        public const string LicenceName = "PolyForm Shield 1.0.0";
         public const string ReviewSite = "AlternativeTo";
     }
 }
