@@ -51,7 +51,7 @@ User steps: `README.md`.
   it signs it. A packaged start copies the exe to `%LOCALAPPDATA%\Packages\<PFN>\LocalCache\Hopover` (a real path, no
   virtualization opt-out needed) and starts that copy with runas: no package identity, same as the portable exe (the elevated
   child of the package hung in WPF). v1.1.1 failed 2026-11-25: 10.6.3, allowElevation + unvirtualizedResources denied.
-  v1.1.2 (without both) submitted 2026-11-26, in certification. The runFullTrust note field has a 500-character limit.
+  v1.1.2 (without both) published. v1.1.38 (licence PolyForm Shield) submitted 2026-12-08, in certification. The runFullTrust note field has a 500-character limit.
 - Versions: `1.1.<run>` (`build.ps1`; `HOPOVER_VERSION` overrides it for a hand build). v1.1.0 was built by hand and released with `gh release create`.
 - `.github/workflows/release.yml` on GitHub: on a push that touches app, engine or config, it builds on `windows-2022`, runs the
   selftest and publishes a release (aivorynet Actions budget: commit with `[skip ci]` for normal work).
