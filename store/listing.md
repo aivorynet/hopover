@@ -111,11 +111,9 @@ No violence, no user-generated content, no purchases, no location, no personal d
 
 ## Submission notes for certification
 
-Hopover is a PC migration tool. It needs the restricted capabilities runFullTrust and allowElevation:
-it installs applications (winget), writes system settings, creates firewall rules for its own
-PC-to-PC link (TCP 47800, UDP 47801) and reads/writes the user profile to move it to a new PC.
-To test: run it on two PCs in the same network, choose "This is the old PC" on one and
-"This is the new PC" on the other, enter the pairing code. "Preview first" runs without changes.
+runFullTrust reason (Submission options, max 500 characters; allowElevation and unvirtualizedResources are gone since v1.1.2):
+
+Hopover is a Win32 desktop app (WPF, .NET Framework 4.8) that moves a Windows PC to a new PC. It needs runFullTrust to run as a desktop process: it installs the user's apps with winget, writes Windows settings, adds firewall rules for its own PC-to-PC link (TCP 47800, UDP 47801) and copies the user profile. Admin rights come through the normal UAC prompt. Test: run it on two PCs, choose old PC and new PC, enter the pairing code. Preview first changes nothing.
 
 ## German listing (de-DE) - TODO
 
