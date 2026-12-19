@@ -163,6 +163,7 @@ namespace Hopover.App
                 AppendLog(line);
                 if (line.Contains("Restart the PC")) needReboot = true;
             };
+            engine.OnBlocked = ShowBlocked;
             // A move takes hours: neither PC may fall asleep while Hopover is open (the UI thread lives as long as the app).
             LinkMain.KeepAwake();
             if (File.Exists(Path.Combine(Store, "state-import.json")))
@@ -249,6 +250,18 @@ namespace Hopover.App
             var o = F<UIElement>("Overlay");
             o.Visibility = Visibility.Visible;
             Fade(o, 180);
+        }
+
+        /// <summary>Something removed a script of the engine, most likely an antivirus program. Nothing works until the user allows it.</summary>
+        void ShowBlocked(string file)
+        {
+            F<TextBlock>("DoneText").Text = "A part of Hopover is missing on this PC. Allow Hopover in your antivirus, then start Hopover again: done steps are skipped.";
+            ShowDialog("Your antivirus may be blocking Hopover",
+                "The file " + file.Replace('/', '\\') + " keeps disappearing or may not run. Hopover moves settings and saved logins, and a virus scanner can mistake that for an attack.\n\n" +
+                "1. Open your antivirus and allow Hopover. If it has no such option, pause its protection during the move.\n" +
+                "2. Close Hopover and start it again. Done steps are skipped.\n" +
+                "3. Switch the protection on again after the move.",
+                "Open Windows Security", "Close", () => OpenFile("windowsdefender://threat"));
         }
 
         void HideDialog() => F<UIElement>("Overlay").Visibility = Visibility.Collapsed;
@@ -1637,6 +1650,10 @@ namespace Hopover.App
                     F<TextBlock>("ExportTitle").Text = "This PC is ready";
                     ShowPage("PageExport", "Old PC");
                     SetRoute(1, "READY  ·  LINK OPEN");
+                    break;
+                case "antivirus":
+                    ShowPage("PageWelcome", "");
+                    ShowBlocked("hopover.ps1");
                     break;
                 case "connect-noroute":
                     F<RadioButton>("ModeNet").IsChecked = true;

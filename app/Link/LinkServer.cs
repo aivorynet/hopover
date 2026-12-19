@@ -439,6 +439,9 @@ namespace Hopover.Link
             if (Interlocked.Exchange(ref refreshing, 1) == 1) throw new InvalidOperationException("the old PC prepares its changes already");
             try
             {
+                // Only an unpacked engine: the tests pass a folder of their own.
+                string gone = File.Exists(Path.Combine(o.Engine, ".complete")) ? Hopover.App.EngineFiles.Repair(o.Engine) : null;
+                if (gone != null) throw new InvalidOperationException("on the old PC, an antivirus program probably removed " + gone + ": allow Hopover there and start it again");
                 string ps = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
                 var psi = new ProcessStartInfo(ps)
                 {

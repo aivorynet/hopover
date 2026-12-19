@@ -60,7 +60,10 @@ namespace Hopover.App
             var started = DateTime.Now;
             string exe = Process.GetCurrentProcess().MainModule.FileName;
 
-            if (!Win32.IsAdmin())
+            // The Store package always goes on in its copy outside the package, also when it starts with administrator rights:
+            // inside the package Windows can redirect %LOCALAPPDATA%, and then PowerShell does not see the engine.
+            // --session-user marks a process that Hopover started itself: never start a third one.
+            if (!Win32.IsAdmin() || (Win32.IsPackaged() && Arg(args, "--session-user") == null))
             {
                 splash.Status("Asking for administrator rights");
                 try
@@ -97,6 +100,13 @@ namespace Hopover.App
                 catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
                 {
                     splash.Error("Hopover needs administrator rights: it installs apps and moves settings and scheduled tasks.",
+                                 () => { splash.ClearError(); _ = Startup(app, splash, args); }, () => app.Shutdown(1));
+                }
+                // 2 = file not found (the copy was just written, so something removed it), 225 and 226 = Windows found a "virus".
+                catch (Win32Exception ex) when (ex.NativeErrorCode == 2 || ex.NativeErrorCode == 225 || ex.NativeErrorCode == 226)
+                {
+                    splash.Error("Your antivirus may be blocking Hopover: its program file disappeared or may not run. Allow Hopover in your antivirus, " +
+                                 "or pause the protection during the move, then try again. (" + ex.Message + ")",
                                  () => { splash.ClearError(); _ = Startup(app, splash, args); }, () => app.Shutdown(1));
                 }
                 catch (Exception ex)

@@ -51,7 +51,7 @@ User steps: `README.md`.
   it signs it. A packaged start copies the exe to `%LOCALAPPDATA%\Packages\<PFN>\LocalCache\Hopover` (a real path, no
   virtualization opt-out needed) and starts that copy with runas: no package identity, same as the portable exe (the elevated
   child of the package hung in WPF). v1.1.1 failed 2026-11-25: 10.6.3, allowElevation + unvirtualizedResources denied.
-  v1.1.2 (without both) published. v1.1.38 (licence PolyForm Shield) submitted 2026-12-08, in certification. The runFullTrust note field has a 500-character limit.
+  v1.1.2 (without both) published. v1.1.38 (licence PolyForm Shield) published. v1.1.39 (repairs missing scripts) submitted 2026-12-19. The runFullTrust note field has a 500-character limit.
 - Versions: `1.1.<run>` (`build.ps1`; `HOPOVER_VERSION` overrides it for a hand build). v1.1.0 was built by hand and released with `gh release create`.
 - `.github/workflows/release.yml` on GitHub: on a push that touches app, engine or config, it builds on `windows-2022`, runs the
   selftest and publishes a release (aivorynet Actions budget: commit with `[skip ci]` for normal work).
@@ -107,6 +107,9 @@ User steps: `README.md`.
   `PROGRESS done total runBytes`, `STORE bytes files path` (store copy), `SHARE pc|user|ips`, `DETAIL step text` (live line under a step), `END ...`.
 - "Choose apps" on the new PC writes the unticked keys to `apps\skip.json` (winget id, `choco:id`, `name:text`); `Get-AppSkip` applies them in the installs and in verify.
 - Catch-up never moves a local-only file: it cannot tell a file deleted on the old PC from one that an app or install made here (2026-11-06: it moved 62,859 files of installed apps to `removed-on-old-pc`). It logs `GONE` and the file stays.
+- Missing engine files (2026-12-19, user report: `hopover.ps1` gone on a new PC, cause not confirmed, antivirus suspected): `EngineFiles.Repair` unpacks them again
+  before every engine start; a file that does not stay, or a script that AMSI refuses, shows the antivirus dialog (`EngineRun.OnBlocked`). The splash does the same for `Hopover.exe`.
+  A packaged start always goes on in the LocalCache copy, also when it is elevated already.
 - Exit codes: 0 ok, 2 some phases failed, 3 waits for a Windows restart, 1 fatal. `state-import.json` lists done phases.
 
 ## Link (pairing code, replaces SMB; added 2026-10-30, Paul's approved design)

@@ -22,6 +22,8 @@ namespace Hopover.App
         public Action<string, string> OnEvent;
         public Action<string> OnLine;
         public Action<int> OnExit;
+        /// <summary>The engine could not run because something removed or blocked its files (antivirus). Called after OnExit.</summary>
+        public Action<string> OnBlocked;
 
         public EngineRun(Dispatcher ui) { this.ui = ui; }
 
@@ -32,6 +34,9 @@ namespace Hopover.App
 
         public void Start(string engineDir, IEnumerable<string> args, IDictionary<string, string> env = null)
         {
+            // A virus scanner can remove a script while Hopover is open: put it back, and say so when it does not stay.
+            string gone = EngineFiles.Repair(engineDir);
+            if (gone != null) { proc = null; ui.BeginInvoke(new Action(() => Blocked(gone, 1))); return; }
             string ps = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
             var psi = new ProcessStartInfo(ps)
             {
@@ -49,7 +54,14 @@ namespace Hopover.App
             psi.EnvironmentVariables["HOPOVER_GUI"] = "1";
             if (env != null) foreach (var kv in env) if (kv.Value != null) psi.EnvironmentVariables[kv.Key] = kv.Value;
 
-            Launch(psi);
+            Launch(psi, engineDir);
+        }
+
+        void Blocked(string file, int code)
+        {
+            OnLine?.Invoke("! " + file + " is missing or blocked: an antivirus program probably stopped it.");
+            OnExit?.Invoke(code);
+            if (!Running) OnBlocked?.Invoke(file);   // OnExit can start the next step, and that one reports for itself
         }
 
         /// <summary>Runs Hopover.exe itself with a headless verb (for example "--link serve"). Same event and line handling.</summary>
@@ -69,11 +81,14 @@ namespace Hopover.App
             Launch(psi);
         }
 
-        void Launch(ProcessStartInfo psi)
+        void Launch(ProcessStartInfo psi, string engineDir = null)
         {
+            bool refused = false;
             proc = new Process { StartInfo = psi };
             proc.OutputDataReceived += (s, e) => { if (e.Data != null) ui.BeginInvoke(new Action(() => Handle(e.Data))); };
-            proc.ErrorDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) ui.BeginInvoke(new Action(() => OnLine?.Invoke("! " + e.Data))); };
+            proc.ErrorDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) ui.BeginInvoke(new Action(() => OnLine?.Invoke("! " + e.Data)));
+                // The error id of a script that the scanner refuses to run; it is the same in every Windows language.
+                if (e.Data != null && e.Data.Contains("ScriptContainedMaliciousContent")) refused = true; };
             proc.Start();
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
@@ -85,7 +100,8 @@ namespace Hopover.App
                 while (!p.WaitForExit(1000)) { }
                 Task.Run(() => p.WaitForExit()).Wait(3000);    // the last output lines, a moment at most
                 int code = p.ExitCode;
-                ui.BeginInvoke(new Action(() => OnExit?.Invoke(code)));
+                string gone = code == 0 || engineDir == null ? null : refused ? "hopover.ps1" : EngineFiles.Missing(engineDir).FirstOrDefault();
+                ui.BeginInvoke(new Action(() => { if (gone != null) Blocked(gone, code); else OnExit?.Invoke(code); }));
             });
         }
 
@@ -144,20 +160,48 @@ namespace Hopover.App
             string marker = Path.Combine(dir, ".complete");
             if (!File.Exists(marker))
             {
-                foreach (string name in asm.GetManifestResourceNames().Where(n => n.StartsWith("engine/")))
-                {
-                    string target = Path.Combine(dir, name.Substring(7).Replace('/', '\\'));
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    using (var src = asm.GetManifestResourceStream(name))
-                    using (var dst = File.Create(target))
-                        src.CopyTo(dst);
-                }
+                foreach (string name in Names()) Unpack(dir, name);
                 File.WriteAllText(marker, DateTime.Now.ToString("s"));
             }
+            else Repair(dir);   // the marker alone is not enough: a virus scanner can remove a script later
             // An include.json next to Hopover.exe overrides what moves.
             string custom = Path.Combine(Path.GetDirectoryName(exePath) ?? "", "include.json");
             if (File.Exists(custom)) File.Copy(custom, Path.Combine(dir, "config", "include.json"), true);
             return dir;
+        }
+
+        static List<string> Names()
+        {
+            return Assembly.GetExecutingAssembly().GetManifestResourceNames().Where(n => n.StartsWith("engine/")).Select(n => n.Substring(7)).ToList();
+        }
+
+        static void Unpack(string dir, string name)
+        {
+            string target = Path.Combine(dir, name.Replace('/', '\\'));
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            using (var src = Assembly.GetExecutingAssembly().GetManifestResourceStream("engine/" + name))
+            using (var dst = File.Create(target))
+                src.CopyTo(dst);
+        }
+
+        /// <summary>The engine files that should be in this folder and are not.</summary>
+        public static List<string> Missing(string dir)
+        {
+            return Names().Where(n => !File.Exists(Path.Combine(dir, n.Replace('/', '\\')))).ToList();
+        }
+
+        /// <summary>Unpacks only the missing files again. Returns the first file that does not stay, or null when all are there.</summary>
+        public static string Repair(string dir)
+        {
+            var gone = Missing(dir);
+            if (gone.Count == 0) return null;
+            foreach (string name in gone)
+            {
+                try { Unpack(dir, name); }
+                catch (IOException) { return name; }                   // "the file contains a virus" arrives as an IOException
+                catch (UnauthorizedAccessException) { return name; }
+            }
+            return Missing(dir).FirstOrDefault();
         }
     }
 }
