@@ -1378,7 +1378,11 @@ namespace Hopover.App
             Click("BtnCoffee", () => PayFlow());
             Click("BtnPayLater", () => ShowPage("PageImport", "New PC"));
             Click("BtnCheckContinue", () => ShowPage("PageImport", "New PC"));
-            Click("BtnReview", () => Pledge.OpenUrl(Branding.ReviewUrl, "ReviewUrl", AppendLog));
+            Click("BtnReview", () =>
+            {
+                if (Win32.IsStoreCopy() && Pledge.OpenUrl(Branding.ReviewUrl, "ReviewUrl", AppendLog)) return;
+                Pledge.OpenUrl(Branding.StorePageUrl, "StorePageUrl", AppendLog);
+            });
             Click("BtnDoneChecklist", ShowChecklist);
             Click("BtnDoneTasks", EnableTasks);
             Click("BtnDoneVerify", Verify);

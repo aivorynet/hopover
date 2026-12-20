@@ -39,6 +39,14 @@ namespace Hopover.App
             catch (EntryPointNotFoundException) { return false; }
         }
 
+        /// <summary>True for the Store version. It runs as a copy in the package's LocalCache, without a package identity
+        /// (see Program.Startup), so the path tells it.</summary>
+        public static bool IsStoreCopy()
+        {
+            string packages = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages") + "\\";
+            return IsPackaged() || System.Reflection.Assembly.GetExecutingAssembly().Location.StartsWith(packages, StringComparison.OrdinalIgnoreCase);
+        }
+
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
         static extern int GetCurrentPackageFamilyName(ref int length, System.Text.StringBuilder name);
 
