@@ -21,9 +21,11 @@
 
 Hopover is a Windows migration tool. Use it when you get a new PC and want it to work like your old one: the same apps, the same settings, the same files. Start it on both PCs, go do something else, and sit down at a new PC that already feels like yours. It's free, one file, no account. [Auf Deutsch](https://www.ilscipio.com/apps/hopover/).
 
+**[Watch the 28-second video](https://youtube.com/shorts/GmRJ0JUu8vg)**, or [the longer one](https://youtube.com/shorts/JZ4SlD5wk-8).
+
 ## Download
 
-**[Get Hopover from the Microsoft Store](https://apps.microsoft.com/detail/9MXW03T66MRB)**. That's the way I recommend: Microsoft signs it, so Windows doesn't warn you, and it updates itself.
+**[Get Hopover from the Microsoft Store](https://apps.microsoft.com/detail/9MXW03T66MRB?cid=github-readme)**. That's the way I recommend: Microsoft signs it, so Windows doesn't warn you, and it updates itself.
 
 No Store on that PC? **[Download Hopover.exe](https://github.com/aivorynet/hopover/releases/latest/download/Hopover.exe)** and run it. There's nothing to install. This exe isn't code-signed yet, so Windows shows "Windows protected your PC" the first time. Click **More info**, then **Run anyway**.
 
@@ -91,7 +93,7 @@ Hopover is free. If your move worked, I'd love a coffee:
   <a href="https://aivory.net/coffee/"><b>Buy Paul a coffee</b></a>
 </p>
 
-The coffee is a thank-you. It buys no license and no extra features, and it keeps me fixing Hopover. A [short review](https://github.com/aivorynet/hopover/issues/new?title=My%20move%20with%20Hopover) or a [star](https://github.com/aivorynet/hopover) helps too.
+The coffee is a thank-you. It buys no license and no extra features, and it keeps me fixing Hopover. A [short review in the Microsoft Store](https://apps.microsoft.com/detail/9MXW03T66MRB?cid=github-readme) or a [star](https://github.com/aivorynet/hopover) helps too.
 
 Didn't work? Then you owe me nothing. [Open a ticket](https://github.com/aivorynet/hopover/issues/new) and I'll fix it.
 

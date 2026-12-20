@@ -17,13 +17,13 @@ Free. No in-app purchases. (Coffee link stays on the website and in the app.)
 
 ## Short description (max 1000 chars; shown at the top)
 
-Move your whole Windows PC to a new one - apps, settings, WSL, SSH keys and files - straight over your own network, while you keep working on the old PC.
+Move your whole Windows PC to a new one: apps, settings, files, WSL and SSH keys. Free PC migration, straight over your own network or one LAN cable. No cloud in between, no account, and you keep working on the old PC.
 
 ## Description (max 10000 chars)
 
 Hopover moves your PC to a new one. All of it.
 
-Start Hopover on both PCs, type the pairing code, and go get a coffee. Your files go directly from PC to PC, encrypted. No cloud in between, no account, no USB drive.
+Got a new Windows PC? Start Hopover on both PCs, type the pairing code, and go get a coffee. It transfers your apps, settings and files directly from PC to PC, encrypted. No cloud in between, no account, no USB drive.
 
 WHAT MOVES
 - Your apps: reinstalled through winget, Chocolatey and the Microsoft Store. No installer left? The program moves as a folder.
@@ -32,6 +32,9 @@ WHAT MOVES
 - Your app settings: all of AppData and the registry entries that go with it.
 - Your files: big repositories, junctions and symlinks included.
 - Your caches, if you want them: Gradle, npm, Playwright, IDE indexes.
+
+NO ONEDRIVE NEEDED
+Microsoft no longer offers the local PC-to-PC transfer in Windows 11. It points you to Windows Backup, which syncs your folders through OneDrive, and you download the apps from outside the Store again. Hopover is a free local way: your files stay on your own network, and your apps move too.
 
 KEEP WORKING DURING THE MOVE
 Your old PC stays in use. When you are ready to switch, click "Catch up" to fetch what changed. If a file changed on both PCs, the new PC keeps its version and the other one waits for you in C:\hopover-held. Hopover never deletes your data.
@@ -52,15 +55,15 @@ Free to use. If it works for you, a review helps a lot.
 
 ## What's new in this version
 
-First release in the Microsoft Store.
+Hopover repairs missing program files before a move starts, and tells you when an antivirus blocks it. The review button opens the Microsoft Store.
 
 ## Product features (max 20, 200 chars each)
 
-1. Moves apps, settings and files from your old Windows PC to the new one
+1. PC migration: moves apps, settings and files from your old Windows PC to the new one
 2. Reinstalls apps through winget, Chocolatey and the Microsoft Store
 3. Moves WSL, Docker volumes, PostgreSQL, SSH keys, env vars and scheduled tasks
 4. Keeps your taskbar, Start pins, wallpaper, theme, mouse and keyboard settings
-5. Direct, encrypted PC-to-PC transfer with a pairing code - no cloud, no account
+5. Direct, encrypted PC-to-PC transfer with a pairing code. No cloud in between, no account
 6. Keep working on the old PC, then catch up with one click
 7. Never deletes data: conflicts are kept side by side
 8. Preview first: see everything before it moves
@@ -69,13 +72,15 @@ First release in the Microsoft Store.
 
 ## Search terms (max 7, 30 chars each)
 
-1. pc migration
+1. windows migration
 2. move to new pc
-3. transfer apps
-4. windows transfer
+3. new pc setup
+4. transfer apps
 5. wsl migration
-6. pc mover
-7. new computer setup
+6. windows pc transfer
+7. PC migration tool
+
+No product names of other companies and no price words (Store policy 10.1.3).
 
 ## Copyright and trademark
 
@@ -95,11 +100,20 @@ Leave empty (standard Microsoft Store license terms). Source license: see LICENS
 
 Upload `store\screenshots\store\01..06-*.png` (1920x1200). Render again with
 `$env:HOPOVER_SHOT_SCALE='1.5'; dist\Hopover.exe --shot store\screenshots`. Captions:
-1. docs\welcome.png - "Move to your new PC. All of it."
-2. docs\what-moves.png - "Choose what moves"
-3. docs\moving.png - "Files, apps and WSL move side by side"
-4. docs\test-drive.png - "Test drive your apps during the move"
-5. docs\delivered.png - "Everything made it"
+1. "Move to your new PC. All of it."
+2. "Choose what moves"
+3. "One pairing code links both PCs, encrypted"
+4. "Files, apps and WSL move side by side"
+5. "Test drive your apps during the move"
+6. "Everything made it"
+
+Upload one picture at a time and wait for its preview: until 1.1.40 the live listing had picture 2 three times.
+
+## Trailer and art
+
+- Trailer: `store\trailer\hopover-trailer.mp4` (1920x1080, 28 s, not in git), title "Move to your new PC. All of it.", thumbnail `store\trailer\thumbnail.png`.
+- 16:9 super hero art: `store\images\super-hero-3840x2160.png` (no text; the trailer shows at the top only with it).
+- 2:3 poster art: `store\images\poster-1440x2160.png`. Not uploaded: Partner Center uses it as the main logo, in place of the orange icon.
 
 ## Store logos (from the MSIX build)
 
@@ -115,6 +129,71 @@ runFullTrust reason (Submission options, max 500 characters; allowElevation and 
 
 Hopover is a Win32 desktop app (WPF, .NET Framework 4.8) that moves a Windows PC to a new PC. It needs runFullTrust to run as a desktop process: it installs the user's apps with winget, writes Windows settings, adds firewall rules for its own PC-to-PC link (TCP 47800, UDP 47801) and copies the user profile. Admin rights come through the normal UAC prompt. Test: run it on two PCs, choose old PC and new PC, enter the pairing code. Preview first changes nothing.
 
-## German listing (de-DE) - TODO
+## German listing (de-DE)
 
-The website has a German page (https://www.ilscipio.com/apps/hopover/); translate from it.
+The package is English only; Partner Center takes the listing under "Additional Store listing languages".
+
+### Short description
+
+Zieh mit deinem ganzen Windows-PC um: Apps, Einstellungen, Dateien, WSL und SSH-Keys. Kostenlos, direkt über dein eigenes Netzwerk oder ein LAN-Kabel. Keine Cloud dazwischen, kein Konto, und du arbeitest am alten PC weiter.
+
+### Description
+
+Hopover bringt deinen PC auf einen neuen. Und zwar alles.
+
+Neuer Windows-PC? Starte Hopover auf beiden PCs, gib den Code ein und hol dir einen Kaffee. Deine Apps, Einstellungen und Dateien gehen direkt von PC zu PC, verschlüsselt. Keine Cloud dazwischen, kein Konto, kein USB-Stick. Die App ist auf Englisch.
+
+WAS UMZIEHT
+- Deine Apps: neu installiert über winget, Chocolatey und den Microsoft Store. Kein Installer mehr da? Dann zieht das Programm als Ordner um.
+- Dein Dev-Setup: WSL-Distributionen, Docker-Volumes, PostgreSQL, Umgebungsvariablen, PATH, SSH-Keys, Git-Logins und geplante Aufgaben.
+- Deine Windows-Einstellungen: Taskleiste, Startmenü, Hintergrundbild, Design, Desktop-Anordnung, Explorer, Sounds, Nachtmodus, Maus, Tastatur, Sprachen, Region, Energiesparplan, Benachrichtigungen, Datenschutz, WLAN, hosts-Datei und Windows-Features.
+- Deine App-Einstellungen: alles aus AppData und die passenden Registry-Einträge.
+- Deine Dateien: auch große Repositories, Junctions und Symlinks.
+- Deine Caches, wenn du willst: Gradle, npm, Playwright, IDE-Indizes.
+
+OHNE ONEDRIVE
+Microsoft bietet die lokale Übertragung von PC zu PC in Windows 11 nicht mehr an. Stattdessen verweist Microsoft auf Windows-Sicherung: Deine Ordner laufen über OneDrive, und Apps, die nicht aus dem Store kommen, lädst du neu herunter. Hopover ist ein kostenloser lokaler Weg: Deine Dateien bleiben in deinem Netzwerk, und deine Apps ziehen mit um.
+
+WEITERARBEITEN WÄHREND DES UMZUGS
+Dein alter PC bleibt in Betrieb. Wenn du wechseln willst, klickst du auf "Catch up" und holst nach, was sich geändert hat. Hat sich eine Datei auf beiden PCs geändert, behält der neue PC seine Version, und die andere wartet in C:\hopover-held auf dich. Hopover löscht deine Daten nie.
+
+ERST ANSEHEN
+Unsicher? Schalte "Preview first" ein. Hopover schreibt dann alles, was es tun würde, in eine Textdatei, bevor eine einzige Datei umzieht.
+
+SCHNELL
+Hopover kopiert parallel und mit niedriger Priorität, dein PC bleibt also benutzbar. Für volles Tempo steckst du ein LAN-Kabel direkt von PC zu PC und wählst "Direct cable". Einen Router brauchst du nicht.
+
+GUT ZU WISSEN
+- Windows 10 und Windows 11, auf beiden PCs.
+- Hopover braucht Administratorrechte, um Apps zu installieren und Systemeinstellungen zu setzen.
+- Logins, die Windows an den alten PC bindet (Passwörter im Browser, Microsoft-Konten), können nicht umziehen. Hopover öffnet die Anmeldungen der Reihe nach, und du bestätigst sie nur.
+- Cloud-Ordner (OneDrive, Google Drive, Dropbox) werden nicht kopiert. Sie synchronisieren sich nach der Anmeldung.
+
+Kostenlos. Wenn der Umzug klappt, hilft eine Bewertung sehr.
+
+### What's new
+
+Hopover stellt fehlende Programmdateien vor dem Umzug wieder her und sagt dir, wenn ein Virenscanner es blockiert. Der Bewertungs-Button öffnet den Microsoft Store.
+
+### Product features
+
+1. PC-Umzug: Apps, Einstellungen und Dateien vom alten Windows-PC auf den neuen
+2. Installiert Apps neu über winget, Chocolatey und den Microsoft Store
+3. Nimmt WSL, Docker-Volumes, PostgreSQL, SSH-Keys, Umgebungsvariablen und geplante Aufgaben mit
+4. Behält Taskleiste, Startmenü, Hintergrundbild, Design, Maus- und Tastatureinstellungen
+5. Direkte, verschlüsselte Übertragung von PC zu PC mit einem Code. Keine Cloud dazwischen, kein Konto
+6. Am alten PC weiterarbeiten und Änderungen mit einem Klick nachholen
+7. Löscht nie Daten: Bei Konflikten bleiben beide Versionen erhalten
+8. Erst ansehen: Du siehst alles, bevor etwas umzieht
+9. Direktes LAN-Kabel für volles Tempo
+10. Macht nach einem Neustart dort weiter, wo es aufgehört hat
+
+### Search terms
+
+1. pc umzug
+2. neuer pc
+3. daten übertragen
+4. pc migration
+5. windows umzug
+6. apps übertragen
+7. wsl migration
