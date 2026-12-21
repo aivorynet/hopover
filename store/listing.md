@@ -121,7 +121,10 @@ Upload one picture at a time and wait for its preview: until 1.1.40 the live lis
 
 ## Trailer and art
 
-- Trailer: `store\trailer\hopover-trailer.mp4` (1920x1080, 28 s, not in git), title "Move to your new PC. All of it.", thumbnail `store\trailer\thumbnail.png`.
+- Old trailer (talking head): `store\trailer\hopover-trailer.mp4` (1920x1080, 28 s, not in git), title "Move to your new PC. All of it.", thumbnail `store\trailer\thumbnail.png`.
+- New trailer (2026-12-21, `packaging\trailer`, motion graphics from the app screens, 30 s): `store\trailer\hopover-trailer-en.mp4`
+  + `thumbnail-en.png`, title "Hopover: move to your new PC. All of it."; `hopover-trailer-de.mp4` + `thumbnail-de.png`, title
+  "Hopover: Umzug auf den neuen PC. Und zwar alles." (de-DE listing). Not uploaded yet: Paul reviews first.
 - 16:9 super hero art: `store\images\super-hero-3840x2160.png` (no text; the trailer shows at the top only with it).
 - 2:3 poster art: `store\images\poster-1440x2160.png`. Not uploaded: Partner Center uses it as the main logo, in place of the orange icon.
 

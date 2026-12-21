@@ -1286,7 +1286,7 @@ namespace Hopover.App
             F<TextBlock>("PledgeText").Text = "I promise: if my move works, Paul gets his coffee at the end. A promise is a promise - even on the internet.";
             F<TextBlock>("PriceNote").Text = Branding.PriceLabel.ToUpperInvariant().Replace(", ", " \u00B7 ");
             F<TextBlock>("TicketNo").Text = "NO. " + Pledge.TicketNo;
-            F<TextBlock>("TicketFrom").Text = Environment.MachineName.ToUpperInvariant();
+            F<TextBlock>("TicketFrom").Text = PcName.ToUpperInvariant();
             F<TextBlock>("LicenceLine").Text = "Source available under " + Branding.LicenceName + ".";
             F<TextBlock>("SignedLine").Text = "";
             F<CheckBox>("PledgeCheck").IsChecked = false;
@@ -1363,7 +1363,7 @@ namespace Hopover.App
             {
                 HideArrow();
                 F<Button>("BtnDeal").IsEnabled = true;
-                F<TextBlock>("SignedLine").Text = Environment.UserName + " · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                F<TextBlock>("SignedLine").Text = UserName + " · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm");
             };
             check.Unchecked += (s, e) => { F<Button>("BtnDeal").IsEnabled = false; F<TextBlock>("SignedLine").Text = ""; ShowArrow(); };
             F<FrameworkElement>("PagePledge").SizeChanged += (s, e) => UpdateArrow();
@@ -1472,7 +1472,7 @@ namespace Hopover.App
             F<TextBlock>("NoteText").Text = "It's riding in the back, somewhere between " + (sumDistros > 0 ? "WSL" : "your settings") + " and " + rest +
                                             ". No pressure. Well, a little pressure ;)";
             F<TextBlock>("NoteQuote").Text = "\u201CPinky promise: I buy Paul a coffee when my move works.\u201D";
-            F<TextBlock>("NoteSigned").Text = "SIGNED " + Environment.UserName + " · " + (Pledge.SignedAt.Length >= 16 ? Pledge.SignedAt.Substring(11, 5) : "");
+            F<TextBlock>("NoteSigned").Text = "SIGNED " + UserName + " · " + (Pledge.SignedAt.Length >= 16 ? Pledge.SignedAt.Substring(11, 5) : "");
             F<UIElement>("CheckNote").Visibility = Pledge.Paid ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -1595,15 +1595,37 @@ namespace Hopover.App
         }
 
         // ---------- screenshots (build check) ----------
+        /// <summary>Invented sample data (trailer and Store shots): no name, path or size of a real PC.</summary>
+        internal static bool Neutral;
+        static string UserName => Neutral ? "sam" : Environment.UserName;
+        static string PcName => Neutral ? "OLD-PC" : Environment.MachineName;
+
         internal void Demo(string page)
         {
+            bool n = Neutral;
+            string oldPc = n ? "OLD-PC" : "MADPPIPER-2022", newPc = n ? "NEW-PC" : "NEWPC-2026", user = n ? "sam" : "pp";
+            string home = n ? @"C:\Users\sam" : @"C:\Users\pp", work = n ? @"C:\Projects" : @"C:\java\workspace";
+            double total = n ? 412e9 : 697e9;
+            int chunks = n ? 318 : 486, apps = n ? 96 : 312;
+            // Trailer states: "import-42" = 42 % moved, "connect-2" = the code half typed.
+            int pct = 42, typed = -1;
+            if (page.StartsWith("import-")) { pct = int.Parse(page.Substring(7)); page = "import"; }
+            if (page.StartsWith("connect-") && page.Length == 9) { typed = page[8] - '0'; page = "connect"; }
             switch (page)
             {
                 case "scan":
+                case "scan-all":
                     foreach (var kv in BuildSwitches("OldSteps", ExportSteps.Select(s => s.Key), new string[0])) oldSwitches[kv.Key] = kv.Value;
                     var demo = new Dictionary<string, object>
                     {
-                        ["Plan"] = new object[]
+                        ["Plan"] = n ? new object[]
+                        {
+                            Row(@"C:\Projects", "c-root", 186e9, 1480210), Row(home + @"\Videos", "profile", 64.3e9, 412),
+                            Row(home + @"\Pictures", "profile", 38.1e9, 18240), Row(@"C:\Games", "c-root", 31.7e9, 9120),
+                            Row(home + @"\Documents", "profile", 12.6e9, 30881), Row(home + @"\.gradle", "profile", 6.4e9, 41328),
+                            Row(home + @"\AppData\Roaming\Code", "appdata-roaming", 2.1e9, 20285), Row(home + @"\.ssh", "profile", 0.2e6, 12),
+                            Row(home + @"\Documents\Passwords.kdbx", "keepass", 0.4e6, 1),
+                        } : new object[]
                         {
                             Row(@"C:\java", "c-root", 498e9, 3282185), Row(@"C:\Users\pp\.android", "profile", 45.9e9, 558),
                             Row(@"C:\Users\pp\.julia", "profile", 27.2e9, 263802), Row(@"C:\slaide-distill", "c-root", 22.2e9, 15773),
@@ -1613,33 +1635,39 @@ namespace Hopover.App
                         }
                     };
                     LoadGroups(demo);
-                    groups[1].Include = false;
+                    if (page == "scan") groups[1].Include = false;
                     F<UIElement>("ScanWait").Visibility = Visibility.Collapsed;
                     F<ProgressBar>("ScanBar").Value = 1;
                     F<TextBlock>("ScanText").Text = "Scan done. Untick whatever should stay behind.";
                     F<Button>("BtnExport").IsEnabled = true;
-                    ShowScanCode("7-yankee-orange-vision", "Connected: NEWPC-2026. It waits for this PC.");
+                    ShowScanCode(n ? "3-alpha-bravo-cafe" : "7-yankee-orange-vision", "Connected: " + newPc + ". It waits for this PC.");
                     F<UIElement>("OldCertPanel").Visibility = Visibility.Visible;
                     F<TextBlock>("CloudNote").Text = "OneDrive, SeaDrive and Google Drive stay out of the move: they sync after sign-in.";
                     ShowPage("PageScan", "Old PC");
                     break;
                 case "scan-reading":
                     foreach (var kv in BuildSwitches("OldSteps", ExportSteps.Select(s => s.Key), new string[0])) oldSwitches[kv.Key] = kv.Value;
-                    foreach (var path in new[] { @"C:\Users\pp\.ssh", @"C:\Users\pp\.gradle", @"C:\Users\pp\AppData\Roaming\JetBrains", @"C:\java\workspace\slaides", @"C:\java\workspace\aivory-guard", @"C:\java\workspace\hopover" }) TickerAdd(path);
+                    foreach (var path in n
+                        ? new[] { home + @"\.ssh", home + @"\.gradle", home + @"\AppData\Roaming\Code", home + @"\Pictures\2025", @"C:\Games\Saves", work + @"\website" }
+                        : new[] { @"C:\Users\pp\.ssh", @"C:\Users\pp\.gradle", @"C:\Users\pp\AppData\Roaming\JetBrains", @"C:\java\workspace\slaides", @"C:\java\workspace\aivory-guard", @"C:\java\workspace\hopover" }) TickerAdd(path);
                     F<ProgressBar>("ScanBar").Value = 0.37;
                     ShowScanCode("3-alpha-bravo-cafe", null);
-                    F<TextBlock>("ScanText").Text = "Measured 693 of 1,873  ·  C:\\java\\workspace\\hopover";
+                    F<TextBlock>("ScanText").Text = "Measured 693 of 1,873  ·  " + work + (n ? @"\website" : @"\hopover");
                     ShowPage("PageScan", "Old PC");
                     break;
                 case "share":
+                case "share-open":
                     FillSteps(exportRows, ExportSteps, null);
                     foreach (var r in exportRows) r.State = "done";
-                    exportRows[3].State = "skipped";
+                    if (page == "share") exportRows[3].State = "skipped";
                     ApplyShare("", false);
                     F<TextBlock>("LinkCode").Text = "3-alpha-bravo-cafe";
-                    SetLinkBadge(PathText("cable"), true);
-                    F<TextBlock>("LinkPeer").Text = "Connected: NEWPC-2026";
-                    OnLinkEvent(@"rate 203400000 412000000000 C:\java\workspace\slaides\core\dist\bundle.js");
+                    if (page == "share")
+                    {
+                        SetLinkBadge(PathText("cable"), true);
+                        F<TextBlock>("LinkPeer").Text = "Connected: " + newPc;
+                        OnLinkEvent("rate 203400000 412000000000 " + (n ? work + @"\website\assets\hero.png" : @"C:\java\workspace\slaides\core\dist\bundle.js"));
+                    }
                     F<TextBlock>("ExportTitle").Text = "This PC is ready";
                     ShowPage("PageExport", "Old PC");
                     SetRoute(1, "READY  ·  LINK OPEN");
@@ -1669,13 +1697,22 @@ namespace Hopover.App
                     break;
                 case "connect":
                     foreach (var kv in BuildSwitches("NewSteps", ImportSteps.Select(s => s.Key), new[] { "env" })) newSwitches[kv.Key] = kv.Value;
+                    if (typed >= 0)
+                    {
+                        // The code while it is typed: nothing is connected yet.
+                        F<RadioButton>("ModeLan").IsChecked = true;
+                        F<TextBox>("CodeBox").Text = new[] { "", "3-alpha", "3-alpha-bravo", "3-alpha-bravo-cafe" }[Math.Min(3, typed)];
+                        ShowPage("PageConnect", "New PC");
+                        break;
+                    }
                     F<TextBox>("CodeBox").Text = "3-alpha-bravo-cafe";
                     SetBadge("ConnectBadge", "ConnectBadgeText", PathText("lan"), true);
                     F<UIElement>("ConnectBadge").Visibility = Visibility.Visible;
-                    F<TextBlock>("ConnectText").Text = "Connected to MADPPIPER-2022.";
+                    F<TextBlock>("ConnectText").Text = "Connected to " + oldPc + ".";
                     F<TextBlock>("ConnectText").Foreground = (Brush)Window.FindResource("Ink");
-                    F<TextBlock>("SummaryTitle").Text = "MADPPIPER-2022  ·  pp";
-                    F<TextBlock>("SummaryText").Text = "312 apps  ·  697 GB in 486 chunks  ·  15 scheduled tasks  ·  WSL: Ubuntu-22.04";
+                    F<TextBlock>("SummaryTitle").Text = oldPc + "  ·  " + user;
+                    F<TextBlock>("SummaryText").Text = n ? "96 apps  ·  412 GB in 318 chunks  ·  6 scheduled tasks  ·  WSL: Ubuntu"
+                                                         : "312 apps  ·  697 GB in 486 chunks  ·  15 scheduled tasks  ·  WSL: Ubuntu-22.04";
                     F<UIElement>("ImportCard").Visibility = Visibility.Visible;
                     appChoices.Clear();
                     foreach (var a in new[] { "7zip.7zip", "Blizzard.BattleNet", "Docker.DockerDesktop", "Git.Git", "VideoLAN.VLC" }) appChoices.Add(new ChoiceRow { Key = a, Name = a, Kind = "winget", On = a != "Blizzard.BattleNet" });
@@ -1687,19 +1724,22 @@ namespace Hopover.App
                 case "import":
                     FillSteps(importRows, ImportSteps, null);
                     importRows[0].State = "done"; importRows[1].State = "running"; importRows[2].State = "running";
-                    importRows[1].Detail = "winget: 41 of 312";
+                    importRows[1].Detail = "winget: " + Math.Max(1, apps * pct / 100) + " of " + apps;
                     ShowPage("PageImport", "New PC");
                     OnImportEvent("STEP", "files start");
-                    for (int i = 0; i < 4; i++) OnImportEvent("ITEM", i + " 486 " + (40e9 / (i + 1)) + " " + new[] { @"C:\java\workspace\aivory-guard", @"C:\Users\pp\.android\avd", @"C:\java\workspace\slaides", @"C:\Users\pp\.julia\packages" }[i]);
-                    OnImportEvent("PROGRESS", "293000000000 697000000000 120000000000");
-                    F<TextBlock>("HeroRate").Text = "112 MB/s  ·  about 1.0 h left";
-                    F<TextBlock>("HeroItem").Text = "Chunk 212 of 486 done";
+                    var items = n ? new[] { work + @"\website", home + @"\Videos", home + @"\Pictures", home + @"\.gradle\caches" }
+                                  : new[] { @"C:\java\workspace\aivory-guard", @"C:\Users\pp\.android\avd", @"C:\java\workspace\slaides", @"C:\Users\pp\.julia\packages" };
+                    for (int i = 0; i < 4; i++) OnImportEvent("ITEM", i + " " + chunks + " " + (40e9 / (i + 1)) + " " + items[i]);
+                    double moved = total * pct / 100;
+                    OnImportEvent("PROGRESS", ((long)moved) + " " + ((long)total) + " 120000000000");
+                    F<TextBlock>("HeroRate").Text = "112 MB/s  ·  about " + ((total - moved) / 112e6 / 3600).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " h left";
+                    F<TextBlock>("HeroItem").Text = "Chunk " + (chunks * pct / 100) + " of " + chunks + " done";
                     F<UIElement>("HeroHazard").Visibility = Visibility.Visible;
                     break;
                 case "checkpoint":
                     FillSteps(importRows, ImportSteps, null);
-                    sumBytes = 697000000000; sumDistros = 2;
-                    OnImportEvent("PROGRESS", "217000000000 697000000000 120000000000");
+                    sumBytes = (long)total; sumDistros = 2;
+                    OnImportEvent("PROGRESS", ((long)(total * 0.31)) + " " + ((long)total) + " 120000000000");
                     var sample = new List<AppRow>
                     {
                         new AppRow { Name = "1Password", Check = "Does it unlock?", Launch = "x" },
@@ -1714,7 +1754,7 @@ namespace Hopover.App
                 case "done-paid":
                     FillSteps(importRows, ImportSteps, null);
                     foreach (var r in importRows) r.State = "done";
-                    sumApps = 84; sumBytes = 697000000000; sumTasks = 15; sumDistros = 2;
+                    sumApps = n ? 96 : 84; sumBytes = (long)total; sumTasks = n ? 6 : 15; sumDistros = 2;
                     ShowPage("PageImport", "New PC");
                     OnImportExit(0);
                     break;
