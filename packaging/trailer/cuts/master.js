@@ -6,10 +6,11 @@ import { T, el, headline, setHl, lede, show, kinetic, endCard, fitWidth, fitLede
 // Positions in stage px. The 16:9 text sits in a column left of the screen; the 9:16 text is centred above it,
 // in the band that TikTok and Shorts leave free (their UI covers the top 220 px, the bottom 480 px and a strip on the right).
 export const FORMATS = {
-  land: { W: 1920, H: 1080, SCREEN: { x: 752, y: 236, w: 1088, h: 680 }, // the label above it stays inside the Store crop
+  // The app window bleeds off the frame edges (no box): one hairline on the seam, its title bar pinned in view (stage.css).
+  land: { W: 1920, H: 1080, SCREEN: { x: 760, y: 0, w: 1160, h: 1080 }, look: 'bleed', zmin: 1, label: { x: 712, y: 190, right: true },
     col: { x: 92, y: 270, w: 620, size: 84, free: 60, lede: 38 }, claims: 104, coffee: { d: 168, size: 38 }, end: { scale: 1 },
     safe: (W, H) => [[0, 0, W, H * .15], [0, H * .85, W, H * .15]] },
-  vert: { W: 1080, H: 1920, SCREEN: { x: 70, y: 840, w: 880, h: 600 }, center: true, // right edge left of the TikTok buttons
+  vert: { W: 1080, H: 1920, SCREEN: { x: 0, y: 840, w: 1080, h: 1080 }, center: true, look: 'bleed', zmin: 1, viewBottom: 480, label: { x: 90, y: 802 },
     col: { x: 90, y: 240, w: 900, size: 100, free: 66, lede: 40 }, claims: 96, coffee: { d: 150, size: 36 }, end: { scale: .9 },
     safe: (W, H) => [[0, 0, W, 220], [0, 1440, W, 480], [970, 660, 110, 780]] },
 };
@@ -33,17 +34,20 @@ return {
   duration: 30,
   fps: 30,
   // the app window is 1280x800; a taller screen box needs a minimum zoom so the window fills it
-  zmin: Math.max(1, (SCREEN.h * 1280) / (SCREEN.w * 800)),
+  look: F.look, vert: !!F.center,
+  zmin: F.zmin ?? Math.max(1, (SCREEN.h * 1280) / (SCREEN.w * 800)),
   screens: () => SCREENS,
   layout: () => ({
-    w: W, h: H, screen: SCREEN,
+    w: W, h: H, screen: SCREEN, viewBottom: F.viewBottom ?? 0,
     // Store: key info in the middle 70 % (top and bottom may be cropped)
     safe: F.safe(W, H),
     screenAt(t, S) {
       const { prog, ease, lerp } = S;
-      const pin = prog(t, 0, .9, ease.out);               // rises in
-      const pout = prog(t, 20.05, 20.5, ease.in);          // leaves down
-      return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * (H - SCREEN.y), o: Math.min(1, .2 + pin) * (1 - prog(t, 20.3, 20.5)) };
+      const pin = prog(t, 0, .9, ease.out);               // slides in from the edge it bleeds off
+      const pout = prog(t, 20.05, 20.5, ease.in);          // and leaves the same way
+      const o = Math.min(1, .2 + pin) * (1 - prog(t, 20.3, 20.5));
+      if (F.center) return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * (H - SCREEN.y), o };
+      return { ...SCREEN, x: lerp(SCREEN.x + 140, SCREEN.x, pin) + pout * (W - SCREEN.x), o };
     },
   }),
 
@@ -117,8 +121,9 @@ return {
     if (t < 14.1) return { region: () => U(b('connect', 'ModeLan'), b('connect', 'ModeHint'), b('connect', 'SummaryText')), pad: 30, zmax: 1.9 };
     if (t < 14.9) return { region: () => U(b('import-42', 'HeroCard')), pad: 30, zmax: 2.0 };
     if (t < 16.35) return { region: () => U(b('import-42', 'HeroCard'), b('import-42', 'ActivePanel')), pad: 30, zmax: 2.0 };
-    if (t < 18.5) return { region: () => F.center ? U(TITLE, b('checkpoint', 'CheckApps')) : U(b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 };
+    if (t < 18.5) return { region: () => U(TITLE, b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 }; // the page title stays below the pinned title bar
     // the receipt is the proof: tight on its lines (numbers about 33 px); the right edge stays in the gap before the app headline
+    if (F.center) return { cam: { cx: 250, cy: 270, z: 1.85 } }; // 9:16: the receipt lines, the view is shorter
     return { cam: { cx: 247, cy: 262, z: 2.59 } };
   },
 
@@ -152,9 +157,10 @@ return {
     show(o.l3, t, 9.4, 13.95);
     const wi = prog(t, 9.72, 10.1, ease.in), wo = prog(t, 10.14, 10.55, ease.out);
     const sr = S.cam.sr;
-    Object.assign(o.wipe.style, { left: sr.x + 'px', top: sr.y + 'px', width: sr.w + 'px', height: sr.h + 'px', bottom: 'auto', transformOrigin: t < 10.12 ? '0 50%' : '100% 50%', transform: `scaleX(${t < 10.12 ? wi : 1 - wo})`, opacity: t > 9.7 && t < 10.6 ? 1 : 0 });
+    Object.assign(o.wipe.style, { left: sr.x + 'px', top: sr.y + 'px', width: sr.w + 'px', height: sr.h + 'px', bottom: 'auto', transformOrigin: F.center ? (t < 10.12 ? '50% 0' : '50% 100%') : (t < 10.12 ? '0 50%' : '100% 50%'), transform: `${F.center ? 'scaleY' : 'scaleX'}(${t < 10.12 ? wi : 1 - wo})`, opacity: t > 9.7 && t < 10.6 ? 1 : 0 });
     // which PC we look at
-    const lab = (e, a, b) => { show(e, t, a, b, 8); e.style.left = sr.x + 'px'; e.style.top = sr.y - 38 + 'px'; };
+    // the PC tag sits on the seam: 16:9 left of the hairline, 9:16 just above it
+    const lab = (e, a, b) => { show(e, t, a, b, 8); e.style.left = (F.label.right ? sr.x - 48 - e.offsetWidth : F.label.x) + 'px'; e.style.top = F.label.y + 'px'; };
     lab(o.oldPc, 3.5, 10.0);
     lab(o.newPc, 10.3, 20.1);
     // beat 4: moving

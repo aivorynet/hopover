@@ -8,10 +8,13 @@ const q = new URLSearchParams(location.search);
 const CUT = q.get('cut') || 'master';
 const LANG = q.get('lang') || 'en';
 const cut = (await import(`/trailer/cuts/${CUT}.js`)).default;
+if (cut.look) document.documentElement.classList.add('look-' + cut.look); // stage.css: how the app window sits on the stage
+if (cut.vert) document.documentElement.classList.add('vert');
 const L = cut.layout(LANG);
 const AW = 1280, AH = 800; // the app window in DIPs (the shots are 2x)
 
 const $ = (s) => document.querySelector(s);
+const chrome = document.getElementById('chrome');
 const stage = $('#stage'), screen = $('#screen'), app = $('#app'), fx = $('#fx'), cursor = $('#cursor'), ring = $('#ring'), sub = $('#sub');
 document.documentElement.style.setProperty('--W', L.w + 'px');
 document.documentElement.style.setProperty('--H', L.h + 'px');
@@ -64,6 +67,7 @@ function applyScreens(t) {
   }
   const top = cur >= 0 ? timeline[cur][1] : timeline[0][1];
   for (const [name, s] of Object.entries(states)) { s.img.style.opacity = show[name] ?? 0; s.img.style.zIndex = name === top ? 2 : 1; }
+  if (chrome.dataset.st !== top) { chrome.dataset.st = top; chrome.style.backgroundImage = `url(${states[top].img.src})`; } // the title bar of the state on top
 }
 
 // ---------- camera: {cx, cy, z} in app px; z = 1 shows the whole app in the screen box ----------
@@ -77,7 +81,7 @@ function shotTarget(t, sr) {
   const r = s.region();
   if (!r) return spring.target ?? { cx: AW / 2, cy: AH / 2, lz: 0 };
   const pad = s.pad ?? 60;
-  const visH = (sr.h * AW) / sr.w;                         // app px visible in height at z = 1
+  const v = view(sr), visH = (v.h * AW) / sr.w;            // app px visible in height at z = 1 (below the title bar, above the platform UI)
   const z = clamp(Math.min(AW / (r.w + 2 * pad), visH / (r.h + 2 * pad)), zmin, Math.max(zmin, s.zmax ?? 2.2));
   return { cx: r.x + r.w / 2, cy: r.y + r.h / 2 + (s.dy ?? 0), lz: Math.log(z) };
 }
@@ -98,13 +102,18 @@ function springCamera(t, sr) {
   return { cx: spring.x.cx, cy: spring.x.cy, z: Math.exp(spring.x.lz) };
 }
 
+// The part of the screen box the camera aims into: below the pinned title bar, above L.viewBottom (stage px).
+const CHROME = 56; // the window title bar, app px
+function view(sr) { const top = cut.look === 'bleed' ? CHROME * sr.w / AW : 0; return { top, h: sr.h - top - (L.viewBottom ?? 0) }; }
 function applyCamera(t) {
   const sr = L.screenAt ? L.screenAt(t, S) : L.screen;
   const c = springCamera(t, sr);
   Object.assign(screen.style, { left: sr.x + 'px', top: sr.y + 'px', width: sr.w + 'px', height: sr.h + 'px', opacity: sr.o ?? 1, transform: sr.tf ?? '' });
   const k = (sr.w / AW) * c.z;
-  let tx = sr.w / 2 - c.cx * k, ty = sr.h / 2 - c.cy * k;
-  tx = clamp(tx, Math.min(0, sr.w - AW * k), 0); ty = clamp(ty, Math.min(0, sr.h - AH * k), 0);
+  const v = view(sr);
+  let tx = sr.w / 2 - c.cx * k, ty = v.top + v.h / 2 - c.cy * k;
+  if (v.top) Object.assign(chrome.style, { width: sr.w + 'px', height: v.top + 'px', backgroundSize: sr.w + 'px auto' });
+  tx = clamp(tx, Math.min(0, sr.w - AW * k), 0); ty = clamp(ty, Math.min(0, sr.h - AH * k), v.top ? v.top - CHROME * k : 0); // the zoomed title bar stays behind the pinned one
   app.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
   S.cam = { sr, k, tx, ty };
   if (q.get('debug') === '1') {                            // draws the region the camera aims at
