@@ -1758,6 +1758,8 @@ namespace Hopover.App
                     sumApps = n ? 96 : 84; sumBytes = (long)total; sumTasks = n ? 6 : 15; sumDistros = 2;
                     ShowPage("PageImport", "New PC");
                     OnImportExit(0);
+                    // Trailer: the receipt is the proof; the coffee ask follows in the trailer's own footnote.
+                    if (n) F<UIElement>("BtnCoffee").Visibility = Visibility.Collapsed;
                     break;
                 case "pledge":
                     Window.UpdateLayout();

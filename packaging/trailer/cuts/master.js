@@ -3,14 +3,14 @@
 import { T, el, headline, setHl, lede, show, kinetic, endCard, fitWidth, fitLede, coffeeNote } from './common.js';
 
 const W = 1920, H = 1080;
-const SCREEN = { x: 752, y: 196, w: 1088, h: 680 };
+const SCREEN = { x: 752, y: 236, w: 1088, h: 680 }; // the label above it stays inside the Store crop
 
 // [time, state, fade]: the state fades in over the one before it
 const SCREENS = [
   [0, 'welcome'], [3.45, 'scan-reading', .25], [5.0, 'scan-all', .3], [6.68, 'scan', .1], [8.75, 'share-open', .25],
   [10.12, 'connect-0', .02], [10.75, 'connect-1', .04], [11.15, 'connect-2', .04], [11.55, 'connect-3', .04], [12.22, 'connect', .18],
-  [14.1, 'import-8', .25], [14.6, 'import-23', .15], [15.1, 'import-42', .15], [15.6, 'import-61', .15], [16.1, 'import-78', .15],
-  [16.75, 'checkpoint', .15], [18.9, 'done', .3],
+  [14.1, 'import-8', .02], [14.55, 'import-23', .15], [15.0, 'import-42', .15], [15.45, 'import-61', .15], [15.9, 'import-78', .15],
+  [16.35, 'checkpoint', .02], [18.5, 'done', .02],
 ];
 const TITLE = { x: 56, y: 86, w: 700, h: 80 }; // page title and its eyebrow (app px; the same on every page)
 const CLICKS = [3.25, 6.58, 8.5, 12.1];
@@ -28,8 +28,8 @@ export default {
     screenAt(t, S) {
       const { prog, ease, lerp } = S;
       const pin = prog(t, 0, .9, ease.out);               // rises in
-      const pout = prog(t, 20.3, 20.95, ease.in);          // leaves down
-      return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * 900, o: Math.min(1, .2 + pin) * (1 - prog(t, 20.7, 20.95)) };
+      const pout = prog(t, 20.05, 20.5, ease.in);          // leaves down
+      return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * 900, o: Math.min(1, .2 + pin) * (1 - prog(t, 20.3, 20.5)) };
     },
   }),
 
@@ -39,21 +39,22 @@ export default {
     const H1 = (txt) => fitWidth(headline(S.fx, txt, { x: 92, y: 270, size: 84 }), COL);
     const L1 = (txt) => fitLede(lede(S.fx, txt, { x: 100, y: 0, size: 38, w: COL }), COL);
     S.o = {
-      h1: H1(t.h1), l0: L1(t.l0), l1: L1(t.l1),
+      h1: H1(t.h1), l1: L1(t.l1),
       free: fitWidth(headline(S.fx, t.free, { x: 92, y: 0, size: 60 }), COL),
       h2: H1(t.h2), chips: t.chips.map((c) => el(S.fx, 'div', 'chip', c)),
       h3: H1(t.h3), l3: L1(t.l3),
-      h4: H1(t.h4), l4: L1(t.l4), l5: L1(t.l5),
+      h4: H1(t.h4), l4: L1(t.l4), h4b: H1(t.h4b), l5: L1(t.l5),
       h5: H1(t.h5), l6: L1(t.l6),
       oldPc: el(S.fx, 'div', 'eyebrow', `<i style="display:inline-block;width:14px;height:14px;background:var(--acc);margin-right:12px"></i>${t.oldPc}`),
       newPc: el(S.fx, 'div', 'eyebrow', `<i style="display:inline-block;width:14px;height:14px;background:var(--acc);margin-right:12px"></i>${t.newPc}`),
       wipe: el(S.fx, 'div', 'wipe', ''),
       kin: kinetic(S.fx, t.kin, W, H),
+      claims: fitWidth(headline(S.fx, t.claims, { x: 0, y: 0, size: 104, center: true, w: W }), W - 240),
       coffee: coffeeNote(S.fx, t.coffee, { d: 168, size: 38 }),
       end: endCard(S.fx, t.end, W, H),
     };
     // each lede sits under its headline
-    for (const [h, ls] of [['h1', ['l0']], ['h3', ['l3']], ['h4', ['l4', 'l5']], ['h5', ['l6']]]) for (const l of ls) S.o[l].style.top = 270 + S.o[h].offsetHeight + 44 + 'px';
+    for (const [h, ls] of [['h3', ['l3']], ['h4', ['l4']], ['h4b', ['l5']], ['h5', ['l6']]]) for (const l of ls) S.o[l].style.top = 270 + S.o[h].offsetHeight + 44 + 'px';
     // "Free PC migration." big under the first headline, its line under it
     const yFree = 270 + S.o.h1.offsetHeight + 52;
     S.o.free.style.top = yFree + 'px';
@@ -81,7 +82,7 @@ export default {
 
   // Camera shots: each aims at the boxes of what matters at that moment (stage.js springs between them).
   omega: 7.5,
-  snaps: [10.12], // the camera jumps here, under the wipe
+  snaps: [10.12, 14.1, 16.35, 18.5], // hard cuts: under the wipe, into the import, the test drive and the result
   shots(t, S) {
     const b = (st, n, i) => S.box(st, n, i), U = S.R.union;
     if (t < 1.4) return { cam: { cx: 640, cy: 400, z: 1 } };
@@ -92,10 +93,11 @@ export default {
     if (t < 10.12) return { region: () => U(b('share-open', 'LinkCode'), b('share-open', 'LinkBadge'), b('share-open', 'ShareWhere')), pad: 40, zmax: 2.0 };
     if (t < 12.22) return { region: () => U(TITLE, b('connect-0', 'CodeBox'), b('connect-0', 'BtnConnect')), pad: 30, zmax: 1.9 };
     if (t < 14.1) return { region: () => U(b('connect', 'ModeLan'), b('connect', 'ModeHint'), b('connect', 'SummaryText')), pad: 30, zmax: 1.9 };
-    if (t < 15.3) return { region: () => U(b('import-42', 'HeroCard')), pad: 30, zmax: 2.0 };
-    if (t < 16.75) return { region: () => U(b('import-42', 'HeroCard'), b('import-42', 'ActivePanel')), pad: 30, zmax: 2.0 };
-    if (t < 18.9) return { region: () => U(b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 };
-    return { region: () => U(b('done', 'Receipt'), b('done', 'DoneBig')), pad: 30, zmax: 1.8 };
+    if (t < 14.9) return { region: () => U(b('import-42', 'HeroCard')), pad: 30, zmax: 2.0 };
+    if (t < 16.35) return { region: () => U(b('import-42', 'HeroCard'), b('import-42', 'ActivePanel')), pad: 30, zmax: 2.0 };
+    if (t < 18.5) return { region: () => U(b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 };
+    // the receipt is the proof: tight on its lines (numbers about 33 px); the right edge stays in the gap before the app headline
+    return { cam: { cx: 247, cy: 262, z: 2.59 } };
   },
 
   cursor(t, S) {
@@ -118,7 +120,6 @@ export default {
     const { prog, ease } = S, o = S.o;
     // beat 1: what it is
     setHl(o.h1, t, 0.15, 4.15, prog(t, .9, 1.4));
-    show(o.l0, t, 0.3, 1.85);
     setHl(o.free, t, 1.9, 4.15, prog(t, 2.2, 2.6));         // "free" is big and marked before 2.5 s
     show(o.l1, t, 2.4, 4.15);
     // beat 2: choose
@@ -131,21 +132,30 @@ export default {
     const sr = S.cam.sr;
     Object.assign(o.wipe.style, { left: sr.x + 'px', top: sr.y + 'px', width: sr.w + 'px', height: sr.h + 'px', bottom: 'auto', transformOrigin: t < 10.12 ? '0 50%' : '100% 50%', transform: `scaleX(${t < 10.12 ? wi : 1 - wo})`, opacity: t > 9.7 && t < 10.6 ? 1 : 0 });
     // which PC we look at
-    const lab = (e, a, b) => { show(e, t, a, b, 8); e.style.left = sr.x + 'px'; e.style.top = sr.y - 46 + 'px'; };
+    const lab = (e, a, b) => { show(e, t, a, b, 8); e.style.left = sr.x + 'px'; e.style.top = sr.y - 38 + 'px'; };
     lab(o.oldPc, 3.5, 10.0);
-    lab(o.newPc, 10.3, 20.6);
+    lab(o.newPc, 10.3, 20.1);
     // beat 4: moving
-    setHl(o.h4, t, 14.1, 18.75, prog(t, 14.6, 15.1));
-    show(o.l4, t, 14.4, 16.6);
-    show(o.l5, t, 16.85, 18.75);
+    setHl(o.h4, t, 14.1, 16.15, prog(t, 14.6, 15.1));
+    show(o.l4, t, 14.4, 16.15);
+    setHl(o.h4b, t, 16.4, 18.35, prog(t, 16.85, 17.3));     // the test drive: a feature of its own
+    show(o.l5, t, 16.7, 18.35);
     // beat 5: done
-    setHl(o.h5, t, 18.9, 20.3, prog(t, 19.3, 19.7));
-    show(o.l6, t, 19.1, 20.3);
+    setHl(o.h5, t, 18.5, 20.2, prog(t, 18.95, 19.4));
+    show(o.l6, t, 18.7, 20.2);
     // "Free.*" -> "*But please buy me a coffee. – Paul", with his photo, then the reasons
-    o.kin.frame(t, [[21.0, 24.0], [24.0, 25.0], [25.0, 26.0]]);
+    o.kin.frame(t, [[20.5, 23.4]]);
+    // one card, three claims 0.4 s apart, held until the end card; the marker on the last one
+    const cl = o.claims, on = t > 23.39 && t < 26.3;
+    cl.style.opacity = on ? 1 - prog(t, 25.95, 26.25) : 0;
+    if (on) {
+      cl.style.top = (H - cl.offsetHeight) / 2 + 'px';
+      [...cl.querySelectorAll('.in')].forEach((s, j) => { const a = 23.45 + Math.min(j, 2) * .4; s.style.transform = `translateY(${(1 - prog(t, a, a + .45, ease.out)) * 110}%)`; });
+      cl.style.setProperty('--mk', prog(t, 24.4, 24.85));
+    }
     const cw = o.coffee.offsetWidth;
     Object.assign(o.coffee.style, { left: (W - cw) / 2 + 'px', top: H / 2 + 160 + 'px' });
-    show(o.coffee, t, 21.45, 24.0, 14);                     // 2.5 s to read the footnote
+    show(o.coffee, t, 20.9, 23.4, 14);                      // 2.5 s to read the footnote
     // end card
     o.end.frame(t, 26.0);
   },
@@ -156,7 +166,7 @@ export default {
     return [
       ...TYPING.flatMap(([a, b, n]) => keys(a, b, n)),
       ...CLICKS.map((at) => ({ at, s: 'click' })),
-      { at: 9.72, s: 'whoosh' }, { at: 12.25, s: 'chime' }, { at: 18.95, s: 'chime' }, { at: 21.0, s: 'thump' }, { at: 26.0, s: 'chime2' },
+      { at: 9.72, s: 'whoosh' }, { at: 12.25, s: 'chime' }, { at: 18.55, s: 'chime' }, { at: 20.5, s: 'thump' }, { at: 26.0, s: 'chime2' },
     ];
   },
 };

@@ -4,8 +4,8 @@ Copied from the JAI trailer; only the section times changed.
 120 BPM, one bar = 2 s, so the sections land on the cuts of the master (cuts/master.js):
   0-10 s    what + choose : pad + plucked arpeggio, hats from 4 s, a riser into the wipe at 10 s
   10-14 s   pairing code  : kick, bass, sidechained pad
-  14-21 s   moving, done  : full groove with clap, a riser into the break
-  21-26 s   free          : break, no drums, half-time plucks
+  14-20.5 s moving, done  : full groove with clap, a riser into the break
+  20.5-26 s free          : break, no drums, half-time plucks
   26-30 s   end           : one chord hit, rings out
 Usage: python music.py out/music-master.wav [--bpm 120] [--dur 30]
 Output: 48 kHz stereo 16-bit WAV, peak -1 dBFS (mix.mjs sets the level).
@@ -67,7 +67,7 @@ def chord_at(t):
 
 
 def section(t):
-    return "write" if t < 10 else "send" if t < 14 else "done" if t < 21 else "why" if t < 26 else "end"
+    return "write" if t < 10 else "send" if t < 14 else "done" if t < 20.5 else "why" if t < 26 else "end"
 
 
 # ---- pad: detuned saw-ish partials, low-passed, slow attack; one per bar ----
@@ -165,7 +165,7 @@ for b in range(nbars):
                 add(hat(True), t, 1.0, -0.3)
 
 add(riser(8.0, 10.0), 8.0, 1.0, 0)
-add(riser(19.5, 21.0), 19.5, 0.6, 0)
+add(riser(19.0, 20.5), 19.0, 0.6, 0)
 
 # end: one chord hit + kick at 26 s, rings out
 end_t = 26.0

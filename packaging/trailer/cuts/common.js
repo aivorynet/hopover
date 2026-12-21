@@ -8,27 +8,27 @@ export const LOGO_H = '<svg viewBox="8 0 84 100" aria-hidden="true"><rect x="10"
 // [word] = Signal marker. \n = line break. * = footnote star.
 export const T = {
   en: {
-    h1: 'Move to\nyour\n[new PC.]', l0: 'Hopover moves your PC\nto a new one. All of it.', free: '[Free] PC\nmigration.', l1: 'Over your own network.',
+    h1: 'Got a new\nWindows\n[PC?]', free: '[Free] PC\nmigration.', l1: 'Over your own network.',
     h2: '[Choose]\nwhat\nmoves.', chips: ['Apps', 'Settings', 'Files', 'WSL', 'SSH keys'],
     h3: 'One\npairing\n[code.]', l3: 'Links both PCs, encrypted.\nNo cloud in between.',
-    h4: '[Moving.]', l4: 'Files, apps and WSL\nmove side by side.', l5: 'Test drive your apps\nduring the move.',
+    h4: '[Moving.]', l4: 'Files, apps and WSL\nmove side by side.', h4b: '[Test drive]\nyour apps.', l5: 'During the move.',
     h5: '[Arrived.]', l6: 'Everything made it.',
     oldPc: 'Old PC', newPc: 'New PC',
-    kin: ['[Free.]*', 'No cloud in between.\nNo account.', 'Keep working\non the old PC.'],
+    kin: ['[Free.]*'], claims: 'No account.\nNo USB drive.\n[Keep working]\n[on the old PC.]',
     coffee: '*But please buy me a coffee. – Paul',
-    end: { name: 'by AIVory', tag: 'Free* PC migration.', feat: 'Apps · Settings · Files · WSL · SSH keys', coffee: '*But please buy me a coffee.', cta: 'Get it free', where: 'Microsoft Store · Windows 10 and 11' },
+    end: { name: 'by AIVory', tag: 'Free* PC migration.', coffee: '*But please buy me a coffee.', cta: 'Get it free', where: 'Microsoft Store · Windows 10 and 11' },
     title: 'Hopover: move to your new PC. All of it.',
   },
   de: {
-    h1: 'Umzug\nauf den\n[neuen PC.]', l0: 'Hopover bringt deinen PC\nauf einen neuen. Und zwar alles.', free: '[Kostenloser]\nPC-Umzug.', l1: 'Über dein eigenes Netzwerk.',
+    h1: 'Neuer\nWindows-\n[PC?]', free: '[Kostenloser]\nPC-Umzug.', l1: 'Über dein eigenes Netzwerk.',
     h2: '[Wähle],\nwas\numzieht.', chips: ['Apps', 'Einstellungen', 'Dateien', 'WSL', 'SSH-Keys'],
     h3: 'Ein\n[Code.]', l3: 'Direkt von PC zu PC,\nverschlüsselt. Keine\nCloud dazwischen.',
-    h4: '[Umzug]\n[läuft.]', l4: 'Dateien, Apps und WSL\nziehen parallel um.', l5: 'Teste deine Apps schon\nwährend des Umzugs.',
+    h4: '[Umzug]\n[läuft.]', l4: 'Dateien, Apps und WSL\nziehen parallel um.', h4b: '[Teste]\ndeine Apps.', l5: 'Schon während des Umzugs.',
     h5: '[Angekommen.]', l6: 'Alles ist angekommen.',
     oldPc: 'Alter PC', newPc: 'Neuer PC',
-    kin: ['[Kostenlos.]*', 'Keine Cloud dazwischen.\nKein Konto.', 'Am alten PC\nweiterarbeiten.'],
+    kin: ['[Kostenlos.]*'], claims: 'Kein Konto.\nKein USB-Stick.\n[Am alten PC]\n[weiterarbeiten.]',
     coffee: '*Aber spendier mir bitte einen Kaffee. – Paul',
-    end: { name: 'by AIVory', tag: 'Kostenloser* PC-Umzug.', feat: 'Apps · Einstellungen · Dateien · WSL · SSH-Keys', coffee: '*Aber spendier mir bitte einen Kaffee.', cta: 'Kostenlos laden', where: 'Microsoft Store · Windows 10 und 11' },
+    end: { name: 'by AIVory', tag: 'Kostenloser* PC-Umzug.', coffee: '*Aber spendier mir bitte einen Kaffee.', cta: 'Kostenlos laden', where: 'Microsoft Store · Windows 10 und 11' },
     title: 'Hopover: Umzug auf den neuen PC. Und zwar alles.',
   },
 };
@@ -114,7 +114,7 @@ export function kinetic(fx, lines, W, H, sizes = [220, 116, 116]) {
 export function face(d) {
   const e = document.createElement('div');
   Object.assign(e.style, { width: d + 'px', height: Math.round(d * 1.25) + 'px', flex: 'none', border: '2px solid var(--ink)', boxShadow: '0 6px 16px rgba(17,18,19,.18)',
-    transform: 'rotate(-3deg)', background: 'url(/trailer/coffee/paul-and-squirrel.jpg) 62% center / cover no-repeat' });
+    transform: 'rotate(-3deg)', background: 'url(/trailer/coffee/paul-and-squirrel.jpg) 90% 4% / 250% auto no-repeat' }); // his face
   return e;
 }
 /** Photo + footnote text in one row. */
@@ -135,7 +135,7 @@ export function wordmark(fx, h) {
   return e;
 }
 
-/** Wordmark, name, line, call to action, feature line, download line, coffee footnote (sizes as the JAI end card). */
+/** Wordmark, name, line, call to action, download line, coffee footnote with the photo (CTA sizes as the JAI end card). */
 export function endCard(fx, txt, W, H, { scale = 1, top = H / 2 - 330 } = {}) {
   const s = scale;
   const logo = wordmark(fx, 104 * s);
@@ -145,19 +145,17 @@ export function endCard(fx, txt, W, H, { scale = 1, top = H / 2 - 330 } = {}) {
   const cta = el(fx, 'div', 'cta', `<span>${txt.cta}</span><i>&#8594;</i>`);
   Object.assign(cta.style, { left: '50%', top: top + 330 * s + 'px', height: 132 * s + 'px', fontSize: 58 * s + 'px' });
   cta.querySelector('i').style.width = 132 * s + 'px';
-  const feat = el(fx, 'div', 'small', txt.feat);
-  Object.assign(feat.style, { left: 0, width: W + 'px', textAlign: 'center', top: top + 494 * s + 'px', font: `${24 * s}px/1 var(--mono)`, color: 'var(--ink)' });
   const where = el(fx, 'div', 'small', txt.where);
-  Object.assign(where.style, { left: 0, width: W + 'px', textAlign: 'center', top: top + 546 * s + 'px', fontSize: 28 * s + 'px' });
-  const cof = txt.coffee ? coffeeNote(fx, txt.coffee, { d: 56 * s, size: 22 * s }) : null;
+  Object.assign(where.style, { left: 0, width: W + 'px', textAlign: 'center', top: top + 494 * s + 'px', fontSize: 28 * s + 'px' });
+  const cof = txt.coffee ? coffeeNote(fx, txt.coffee, { d: 96 * s, size: 32 * s }) : null; // one step above the Store line
   return {
     frame(t, a) {
       const on = t >= a - .01;
       const fade = (e, d, dy = 14) => { const p = on ? pr(t, a + d, a + d + .45) : 0; e.style.opacity = p; e.style.transform = (e === cta ? 'translateX(-50%) ' : '') + `translateY(${(1 - p) * dy}px)`; };
       if (!logo.dataset.w) logo.dataset.w = logo.offsetWidth;
       logo.style.left = (W - Number(logo.dataset.w)) / 2 + 'px'; logo.style.top = top + 'px';
-      fade(logo, 0, 24); fade(name, .15); fade(cta, .55); fade(feat, .65); fade(where, .7);
-      if (cof) { if (!cof.dataset.w) { cof.dataset.w = cof.offsetWidth; } cof.style.left = (W - Number(cof.dataset.w)) / 2 + 'px'; cof.style.top = top + 600 * s + 'px'; const p = on ? pr(t, a + .85, a + 1.3) : 0; cof.style.opacity = p; }
+      fade(logo, 0, 24); fade(name, .15); fade(cta, .55); fade(where, .7);
+      if (cof) { if (!cof.dataset.w) { cof.dataset.w = cof.offsetWidth; } cof.style.left = (W - Number(cof.dataset.w)) / 2 + 'px'; cof.style.top = top + 548 * s + 'px'; const p = on ? pr(t, a + .85, a + 1.3) : 0; cof.style.opacity = p; }
       setHl(tag, t, a + .3, 99, pr(t, a + .8, a + 1.3));
       if (!on) tag.style.opacity = 0;
     },
