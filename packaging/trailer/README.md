@@ -45,7 +45,7 @@ open `/trailer/stage.html?cut=master&lang=en&play=1`.
 | 23.4-26 | One card | No account. / No USB drive. / Keep working on the old PC. |
 | 26-30 | End card | Hopover by AIVory · Free* PC migration. · Get it free -> · Microsoft Store · Windows 10 and 11 · coffee line with the photo |
 
-Reviews: Fable rated 6.5/10, then 8.5/10; the fixes are in the table above (2026-12-21).
+Reviews: Fable rated 6.5/10, then 8.5/10, then 9/10 (2026-12-21). Uploaded in Store submission 7 (EN, DE).
 
 ## Store
 
