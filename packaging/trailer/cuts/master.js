@@ -7,10 +7,10 @@ import { T, el, headline, setHl, lede, show, kinetic, endCard, fitWidth, fitLede
 // in the band that TikTok and Shorts leave free (their UI covers the top 220 px, the bottom 480 px and a strip on the right).
 export const FORMATS = {
   // The app window bleeds off the frame edges (no box): one hairline on the seam, its title bar pinned in view (stage.css).
-  land: { W: 1920, H: 1080, SCREEN: { x: 760, y: 0, w: 1160, h: 1080 }, look: 'bleed', zmin: 1, label: { x: 712, y: 190, right: true },
+  land: { W: 1920, H: 1080, SCREEN: { x: 760, y: 0, w: 1160, h: 1080 }, look: 'bleed',  calm: true, zmin: 1, label: { x: 712, y: 190, right: true },
     col: { x: 92, y: 270, w: 620, size: 84, free: 60, lede: 38 }, claims: 104, coffee: { d: 168, size: 38 }, end: { scale: 1 },
     safe: (W, H) => [[0, 0, W, H * .15], [0, H * .85, W, H * .15]] },
-  vert: { W: 1080, H: 1920, SCREEN: { x: 0, y: 840, w: 1080, h: 1080 }, center: true, look: 'bleed', zmin: 1, viewBottom: 480, label: { x: 90, y: 802 },
+  vert: { W: 1080, H: 1920, SCREEN: { x: 0, y: 840, w: 1080, h: 1080 }, center: true, look: 'bleed',  calm: true, zmin: 1, viewBottom: 480, label: { x: 90, y: 802 },
     col: { x: 90, y: 240, w: 900, size: 100, free: 66, lede: 40 }, claims: 96, coffee: { d: 150, size: 36 }, end: { scale: .9 },
     safe: (W, H) => [[0, 0, W, 220], [0, 1440, W, 480], [970, 660, 110, 780]] },
 };
@@ -111,7 +111,7 @@ return {
   snaps: [10.12, 14.1, 16.35, 18.5], // hard cuts: under the wipe, into the import, the test drive and the result
   shots(t, S) {
     const b = (st, n, i) => S.box(st, n, i), U = S.R.union;
-    if (t < 1.4) return { cam: { cx: 640, cy: 400, z: 1 } };
+    if (t < 1.4 || (F.calm && t < 18.5)) return { cam: { cx: 640, cy: 400, z: 1 } }; // calm: the whole window, no zoom, no pan
     if (t < 3.45) return { region: () => U(b('welcome', 'BtnOld'), b('welcome', 'BtnNew')), pad: 40, zmax: 1.6 };
     if (t < 5.0) return { region: () => U(b('scan-reading', 'ScanBar'), { x: 56, y: 100, w: 740, h: 330 }), pad: 30, zmax: 1.6 };
     if (t < 7.6) return { region: () => U(TITLE, b('scan-all', 'row', 0), b('scan-all', 'row', 3)), pad: 30, zmax: 2.0 };
