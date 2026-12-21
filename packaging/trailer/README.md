@@ -46,7 +46,7 @@ open `/trailer/stage.html?cut=master&lang=en&play=1`.
 | 23.4-26 | One card | No account. / No USB drive. / Keep working on the old PC. |
 | 26-30 | End card | Hopover by AIVory · Free* PC migration. · Get it free -> · Microsoft Store · Windows 10 and 11 · coffee line with the photo |
 
-Reviews: Fable rated 6.5/10, then 8.5/10, then 9/10 (2026-12-21). Look (Paul disliked the framed box; Fable chose it): the app window bleeds off the frame edge, one ink hairline on the seam, its title bar pinned in view (`#chrome`, stage.js `view()`), the PC tag on the seam. Uploaded in Store submission 7 (EN, DE).
+Reviews: Fable rated 6.5/10, then 8.5/10, then 9/10 (2026-12-21). Look (Paul disliked the framed box; Fable chose it): the app window bleeds off the frame edge, one ink hairline on the seam, its title bar pinned in view (`#chrome`, stage.js `view()`), the PC tag on the seam. Box look uploaded in Store submission 7 (EN, DE); bleed look in submission 8 (2026-12-21).
 
 ## Store
 
