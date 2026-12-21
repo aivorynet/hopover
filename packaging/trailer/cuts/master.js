@@ -1,9 +1,18 @@
-// Master trailer, 16:9, 30 s (Microsoft Store, YouTube, website). Storyboard: README.md.
+// Master trailer, 30 s: one timeline (screens, shots, cursor, sounds, music), two layouts. Storyboard: README.md.
+// land = 16:9 (Microsoft Store, YouTube, website); vert = 9:16 (TikTok, YouTube Shorts, Reels): cuts/vertical.js.
 // The screens are the real app states from shots.ps1 (out/shots); boxes are app px of the 1280x800 window.
 import { T, el, headline, setHl, lede, show, kinetic, endCard, fitWidth, fitLede, coffeeNote } from './common.js';
 
-const W = 1920, H = 1080;
-const SCREEN = { x: 752, y: 236, w: 1088, h: 680 }; // the label above it stays inside the Store crop
+// Positions in stage px. The 16:9 text sits in a column left of the screen; the 9:16 text is centred above it,
+// in the band that TikTok and Shorts leave free (their UI covers the top 220 px, the bottom 480 px and a strip on the right).
+export const FORMATS = {
+  land: { W: 1920, H: 1080, SCREEN: { x: 752, y: 236, w: 1088, h: 680 }, // the label above it stays inside the Store crop
+    col: { x: 92, y: 270, w: 620, size: 84, free: 60, lede: 38 }, claims: 104, coffee: { d: 168, size: 38 }, end: { scale: 1 },
+    safe: (W, H) => [[0, 0, W, H * .15], [0, H * .85, W, H * .15]] },
+  vert: { W: 1080, H: 1920, SCREEN: { x: 70, y: 840, w: 880, h: 600 }, center: true, // right edge left of the TikTok buttons
+    col: { x: 90, y: 240, w: 900, size: 100, free: 66, lede: 40 }, claims: 96, coffee: { d: 150, size: 36 }, end: { scale: .9 },
+    safe: (W, H) => [[0, 0, W, 220], [0, 1440, W, 480], [970, 660, 110, 780]] },
+};
 
 // [time, state, fade]: the state fades in over the one before it
 const SCREENS = [
@@ -17,30 +26,36 @@ const CLICKS = [3.25, 6.58, 8.5, 12.1];
 const TYPING = [[10.42, 10.74, 7], [10.82, 11.14, 6], [11.22, 11.54, 5]]; // "3-alpha", "-bravo", "-cafe"
 const CURSOR_ON = [[2.2, 3.7], [5.5, 8.85], [11.5, 12.75]];
 
-export default {
+export function makeCut(F) {
+const { W, H, SCREEN } = F;
+const C = F.col;
+return {
   duration: 30,
   fps: 30,
+  // the app window is 1280x800; a taller screen box needs a minimum zoom so the window fills it
+  zmin: Math.max(1, (SCREEN.h * 1280) / (SCREEN.w * 800)),
   screens: () => SCREENS,
   layout: () => ({
     w: W, h: H, screen: SCREEN,
     // Store: key info in the middle 70 % (top and bottom may be cropped)
-    safe: [[0, 0, W, H * .15], [0, H * .85, W, H * .15]],
+    safe: F.safe(W, H),
     screenAt(t, S) {
       const { prog, ease, lerp } = S;
       const pin = prog(t, 0, .9, ease.out);               // rises in
       const pout = prog(t, 20.05, 20.5, ease.in);          // leaves down
-      return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * 900, o: Math.min(1, .2 + pin) * (1 - prog(t, 20.3, 20.5)) };
+      return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * (H - SCREEN.y), o: Math.min(1, .2 + pin) * (1 - prog(t, 20.3, 20.5)) };
     },
   }),
 
   build(lang, S) {
     const t = T[lang];
-    const COL = 620; // the text column left of the screen
-    const H1 = (txt) => fitWidth(headline(S.fx, txt, { x: 92, y: 270, size: 84 }), COL);
-    const L1 = (txt) => fitLede(lede(S.fx, txt, { x: 100, y: 0, size: 38, w: COL }), COL);
+    const COL = C.w, Y = C.y, cen = !!F.center; // the text column (16:9: left of the screen; 9:16: centred above it)
+    const H1 = (txt) => fitWidth(headline(S.fx, txt, cen ? { x: 0, y: Y, size: C.size, center: true, w: W } : { x: C.x, y: Y, size: C.size }), COL);
+    // a lede is one line per text line, shrunk to the column; 9:16 centres it on the stage
+    const L1 = (txt) => { const e = fitLede(lede(S.fx, txt, { x: cen ? C.x : C.x + 8, y: 0, size: C.lede, w: COL, center: cen }), COL); if (cen) Object.assign(e.style, { left: 0, width: W + 'px' }); return e; };
     S.o = {
       h1: H1(t.h1), l1: L1(t.l1),
-      free: fitWidth(headline(S.fx, t.free, { x: 92, y: 0, size: 60 }), COL),
+      free: fitWidth(headline(S.fx, t.free, cen ? { x: 0, y: 0, size: C.free, center: true, w: W } : { x: C.x, y: 0, size: C.free }), COL),
       h2: H1(t.h2), chips: t.chips.map((c) => el(S.fx, 'div', 'chip', c)),
       h3: H1(t.h3), l3: L1(t.l3),
       h4: H1(t.h4), l4: L1(t.l4), h4b: H1(t.h4b), l5: L1(t.l5),
@@ -49,22 +64,29 @@ export default {
       newPc: el(S.fx, 'div', 'eyebrow', `<i style="display:inline-block;width:14px;height:14px;background:var(--acc);margin-right:12px"></i>${t.newPc}`),
       wipe: el(S.fx, 'div', 'wipe', ''),
       kin: kinetic(S.fx, t.kin, W, H),
-      claims: fitWidth(headline(S.fx, t.claims, { x: 0, y: 0, size: 104, center: true, w: W }), W - 240),
-      coffee: coffeeNote(S.fx, t.coffee, { d: 168, size: 38 }),
-      end: endCard(S.fx, t.end, W, H),
+      claims: fitWidth(headline(S.fx, t.claims, { x: 0, y: 0, size: F.claims, center: true, w: W }), W - 240),
+      coffee: coffeeNote(S.fx, t.coffee, F.coffee),
+      end: endCard(S.fx, t.end, W, H, F.end),
     };
     // each lede sits under its headline
-    for (const [h, ls] of [['h3', ['l3']], ['h4', ['l4']], ['h4b', ['l5']], ['h5', ['l6']]]) for (const l of ls) S.o[l].style.top = 270 + S.o[h].offsetHeight + 44 + 'px';
+    for (const [h, ls] of [['h3', ['l3']], ['h4', ['l4']], ['h4b', ['l5']], ['h5', ['l6']]]) for (const l of ls) S.o[l].style.top = Y + S.o[h].offsetHeight + 44 + 'px';
     // "Free PC migration." big under the first headline, its line under it
-    const yFree = 270 + S.o.h1.offsetHeight + 52;
+    const yFree = Y + S.o.h1.offsetHeight + (cen ? 36 : 52);
     S.o.free.style.top = yFree + 'px';
     S.o.l1.style.top = yFree + S.o.free.offsetHeight + 18 + 'px';
     // chips of what moves: rows from left to right in the column
-    let cx = 100, cy = 270 + S.o.h2.offsetHeight + 44;
+    // (9:16: each row centred)
+    const x0 = cen ? C.x : 100, rows = [[]];
+    let cx = x0, cy = Y + S.o.h2.offsetHeight + 44;
     for (const c of S.o.chips) {
-      if (cx + c.offsetWidth > 100 + COL) { cx = 100; cy += c.offsetHeight + 14; }
+      if (cx + c.offsetWidth > x0 + COL) { cx = x0; cy += c.offsetHeight + 14; rows.push([]); }
       Object.assign(c.style, { left: cx + 'px', top: cy + 'px' });
+      rows[rows.length - 1].push(c);
       cx += c.offsetWidth + 14;
+    }
+    if (cen) for (const r of rows) {
+      const w = r.reduce((s, c) => s + c.offsetWidth + 14, -14), dx = (W - w) / 2 - parseFloat(r[0].style.left);
+      for (const c of r) c.style.left = parseFloat(c.style.left) + dx + 'px';
     }
     const b = (st, n, i) => S.box(st, n, i);
     const at = (r, fx = .4) => ({ x: r.x + Math.min(r.w * fx, 80), y: r.cy });
@@ -95,7 +117,7 @@ export default {
     if (t < 14.1) return { region: () => U(b('connect', 'ModeLan'), b('connect', 'ModeHint'), b('connect', 'SummaryText')), pad: 30, zmax: 1.9 };
     if (t < 14.9) return { region: () => U(b('import-42', 'HeroCard')), pad: 30, zmax: 2.0 };
     if (t < 16.35) return { region: () => U(b('import-42', 'HeroCard'), b('import-42', 'ActivePanel')), pad: 30, zmax: 2.0 };
-    if (t < 18.5) return { region: () => U(b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 };
+    if (t < 18.5) return { region: () => F.center ? U(TITLE, b('checkpoint', 'CheckApps')) : U(b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 };
     // the receipt is the proof: tight on its lines (numbers about 33 px); the right edge stays in the gap before the app headline
     return { cam: { cx: 247, cy: 262, z: 2.59 } };
   },
@@ -170,3 +192,6 @@ export default {
     ];
   },
 };
+}
+
+export default makeCut(FORMATS.land);

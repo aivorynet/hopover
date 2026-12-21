@@ -72,12 +72,13 @@ function applyScreens(t) {
 const spring = { x: null, v: { cx: 0, cy: 0, lz: 0 }, t: null, target: null };
 function shotTarget(t, sr) {
   const s = cut.shots(t, S);
-  if (s.cam) return { cx: s.cam.cx, cy: s.cam.cy, lz: Math.log(s.cam.z) };
+  const zmin = cut.zmin ?? 1;                              // > 1 when the screen box is taller than the app (9:16)
+  if (s.cam) return { cx: s.cam.cx, cy: s.cam.cy, lz: Math.log(Math.max(zmin, s.cam.z)) };
   const r = s.region();
   if (!r) return spring.target ?? { cx: AW / 2, cy: AH / 2, lz: 0 };
   const pad = s.pad ?? 60;
   const visH = (sr.h * AW) / sr.w;                         // app px visible in height at z = 1
-  const z = clamp(Math.min(AW / (r.w + 2 * pad), visH / (r.h + 2 * pad)), 1, s.zmax ?? 2.2);
+  const z = clamp(Math.min(AW / (r.w + 2 * pad), visH / (r.h + 2 * pad)), zmin, Math.max(zmin, s.zmax ?? 2.2));
   return { cx: r.x + r.w / 2, cy: r.y + r.h / 2 + (s.dy ?? 0), lz: Math.log(z) };
 }
 function springCamera(t, sr) {

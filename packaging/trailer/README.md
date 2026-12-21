@@ -11,6 +11,7 @@ copied unchanged, `music.py` and `mix.mjs` are copied with the Hopover section t
 python music.py out/music-master.wav                    # music bed made in code (120 BPM, sections on the cuts)
 node mix.mjs --cut master --music out/music-master.wav  # out/master-mix.wav, -16 LUFS
 foreach ($l in 'en','de') { node render.mjs --cut master --lang $l --audio out/master-mix.wav }   # out/master-<lang>.mp4
+node render.mjs --cut vertical --lang en --audio out/master-mix.wav   # 9:16 1080x1920 (TikTok, Shorts): same timeline, FORMATS.vert in cuts/master.js; posting texts: POSTING.md
 node render.mjs --cut master --lang en --stills 1.8,6.5,11.3,15.5 [--safe] [--debug]   # PNG stills
 ffmpeg -ss 15.2 -i out/master-en.mp4 -frames:v 1 out/thumb-en.png                       # Store thumbnail
 ffmpeg -i out/master-en.mp4 -vf "fps=1,scale=480:-1,tile=5x6" -frames:v 1 out/sheet-en.jpg  # contact sheet
