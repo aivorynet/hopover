@@ -5,7 +5,17 @@ Publisher: the AIVory Partner Center account (the one that publishes AIVory Code
 
 ## Product name
 
-Hopover
+Listing name (English): **Hopover: PC Migration & Transfer**
+
+Store search ranks the title words and the installs far above the search terms (checked 2026-12-21: "pc migration",
+"pc transfer", "migration" did not show the app; "hopover" showed it first). So the title carries the search words.
+
+- Reserve it first: Partner Center > Product management > Product identity > Reserve more names. Fallback if it is
+  taken: "Hopover - PC Migration Tool".
+- Then pick it in each listing: Store listings > (language) > Product name. The name is per language, not per country.
+- The MSIX `DisplayName` stays "Hopover by AIVory" (a reserved name too). If certification rejects the name mismatch,
+  put the listing name into `packaging\msix\build-msix.ps1` and build the MSIX again.
+- "Hopover" alone is held by the ilscipio GmbH account; "Hopover by AIVory" stays reserved (old links, the package).
 
 ## Category
 
@@ -132,6 +142,10 @@ Hopover is a Win32 desktop app (WPF, .NET Framework 4.8) that moves a Windows PC
 ## German listing (de-DE)
 
 The package is English only; Partner Center takes the listing under "Additional Store listing languages".
+
+### Product name
+
+**Hopover: PC-Umzug & Datentransfer** (reserve it first, see "Product name" above; fallback: "Hopover - PC-Umzug")
 
 ### Short description
 
