@@ -9,9 +9,10 @@ const SCREEN = { x: 752, y: 196, w: 1088, h: 680 };
 const SCREENS = [
   [0, 'welcome'], [3.45, 'scan-reading', .25], [5.0, 'scan-all', .3], [6.68, 'scan', .1], [8.75, 'share-open', .25],
   [10.12, 'connect-0', .02], [10.75, 'connect-1', .04], [11.15, 'connect-2', .04], [11.55, 'connect-3', .04], [12.22, 'connect', .18],
-  [14.1, 'import-8', .25], [14.75, 'import-23', .15], [15.4, 'import-42', .15], [16.05, 'import-61', .15], [16.7, 'import-78', .15],
-  [17.45, 'checkpoint', .15], [19.7, 'done', .3],
+  [14.1, 'import-8', .25], [14.6, 'import-23', .15], [15.1, 'import-42', .15], [15.6, 'import-61', .15], [16.1, 'import-78', .15],
+  [16.75, 'checkpoint', .15], [18.9, 'done', .3],
 ];
+const TITLE = { x: 56, y: 86, w: 700, h: 80 }; // page title and its eyebrow (app px; the same on every page)
 const CLICKS = [3.25, 6.58, 8.5, 12.1];
 const TYPING = [[10.42, 10.74, 7], [10.82, 11.14, 6], [11.22, 11.54, 5]]; // "3-alpha", "-bravo", "-cafe"
 const CURSOR_ON = [[2.2, 3.7], [5.5, 8.85], [11.5, 12.75]];
@@ -27,8 +28,8 @@ export default {
     screenAt(t, S) {
       const { prog, ease, lerp } = S;
       const pin = prog(t, 0, .9, ease.out);               // rises in
-      const pout = prog(t, 20.9, 21.6, ease.in);           // leaves down
-      return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * 900, o: Math.min(1, .2 + pin) * (1 - prog(t, 21.3, 21.6)) };
+      const pout = prog(t, 20.3, 20.95, ease.in);          // leaves down
+      return { ...SCREEN, y: lerp(SCREEN.y + 90, SCREEN.y, pin) + pout * 900, o: Math.min(1, .2 + pin) * (1 - prog(t, 20.7, 20.95)) };
     },
   }),
 
@@ -39,7 +40,8 @@ export default {
     const L1 = (txt) => fitLede(lede(S.fx, txt, { x: 100, y: 0, size: 38, w: COL }), COL);
     S.o = {
       h1: H1(t.h1), l0: L1(t.l0), l1: L1(t.l1),
-      h2: H1(t.h2), l2: L1(t.l2),
+      free: fitWidth(headline(S.fx, t.free, { x: 92, y: 0, size: 60 }), COL),
+      h2: H1(t.h2), chips: t.chips.map((c) => el(S.fx, 'div', 'chip', c)),
       h3: H1(t.h3), l3: L1(t.l3),
       h4: H1(t.h4), l4: L1(t.l4), l5: L1(t.l5),
       h5: H1(t.h5), l6: L1(t.l6),
@@ -51,7 +53,18 @@ export default {
       end: endCard(S.fx, t.end, W, H),
     };
     // each lede sits under its headline
-    for (const [h, ls] of [['h1', ['l0', 'l1']], ['h2', ['l2']], ['h3', ['l3']], ['h4', ['l4', 'l5']], ['h5', ['l6']]]) for (const l of ls) S.o[l].style.top = 270 + S.o[h].offsetHeight + 44 + 'px';
+    for (const [h, ls] of [['h1', ['l0']], ['h3', ['l3']], ['h4', ['l4', 'l5']], ['h5', ['l6']]]) for (const l of ls) S.o[l].style.top = 270 + S.o[h].offsetHeight + 44 + 'px';
+    // "Free PC migration." big under the first headline, its line under it
+    const yFree = 270 + S.o.h1.offsetHeight + 52;
+    S.o.free.style.top = yFree + 'px';
+    S.o.l1.style.top = yFree + S.o.free.offsetHeight + 18 + 'px';
+    // chips of what moves: rows from left to right in the column
+    let cx = 100, cy = 270 + S.o.h2.offsetHeight + 44;
+    for (const c of S.o.chips) {
+      if (cx + c.offsetWidth > 100 + COL) { cx = 100; cy += c.offsetHeight + 14; }
+      Object.assign(c.style, { left: cx + 'px', top: cy + 'px' });
+      cx += c.offsetWidth + 14;
+    }
     const b = (st, n, i) => S.box(st, n, i);
     const at = (r, fx = .4) => ({ x: r.x + Math.min(r.w * fx, 80), y: r.cy });
     // cursor path: {at (arrival), dur (travel), x, y}
@@ -68,20 +81,20 @@ export default {
 
   // Camera shots: each aims at the boxes of what matters at that moment (stage.js springs between them).
   omega: 7.5,
+  snaps: [10.12], // the camera jumps here, under the wipe
   shots(t, S) {
     const b = (st, n, i) => S.box(st, n, i), U = S.R.union;
     if (t < 1.4) return { cam: { cx: 640, cy: 400, z: 1 } };
     if (t < 3.45) return { region: () => U(b('welcome', 'BtnOld'), b('welcome', 'BtnNew')), pad: 40, zmax: 1.6 };
     if (t < 5.0) return { region: () => U(b('scan-reading', 'ScanBar'), { x: 56, y: 100, w: 740, h: 330 }), pad: 30, zmax: 1.6 };
-    if (t < 7.6) return { region: () => U(b('scan-all', 'ScanText'), b('scan-all', 'row', 0), b('scan-all', 'row', 3)), pad: 30, zmax: 2.0 };
+    if (t < 7.6) return { region: () => U(TITLE, b('scan-all', 'row', 0), b('scan-all', 'row', 3)), pad: 30, zmax: 2.0 };
     if (t < 8.75) return { region: () => U(b('scan', 'TotalBig'), b('scan', 'PairBox'), b('scan', 'BtnExport')), pad: 50, zmax: 2.0 };
     if (t < 10.12) return { region: () => U(b('share-open', 'LinkCode'), b('share-open', 'LinkBadge'), b('share-open', 'ShareWhere')), pad: 40, zmax: 2.0 };
-    if (t < 12.22) return { region: () => U(b('connect-0', 'CodeBox'), b('connect-0', 'BtnConnect'), { x: 56, y: 100, w: 700, h: 60 }), pad: 30, zmax: 1.9 };
-    if (t < 13.0) return { region: () => U(b('connect', 'CodeBox'), b('connect', 'ConnectBadge'), b('connect', 'ConnectText')), pad: 40, zmax: 1.9 };
-    if (t < 14.1) return { region: () => U(b('connect', 'SummaryTitle'), b('connect', 'SummaryText'), b('connect', 'ConnectText')), pad: 50, zmax: 1.9 };
-    if (t < 15.9) return { region: () => U(b('import-42', 'HeroCard')), pad: 30, zmax: 2.0 };
-    if (t < 17.45) return { region: () => U(b('import-42', 'HeroCard'), b('import-42', 'ActivePanel')), pad: 30, zmax: 2.0 };
-    if (t < 19.7) return { region: () => U(b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 };
+    if (t < 12.22) return { region: () => U(TITLE, b('connect-0', 'CodeBox'), b('connect-0', 'BtnConnect')), pad: 30, zmax: 1.9 };
+    if (t < 14.1) return { region: () => U(b('connect', 'ModeLan'), b('connect', 'ModeHint'), b('connect', 'SummaryText')), pad: 30, zmax: 1.9 };
+    if (t < 15.3) return { region: () => U(b('import-42', 'HeroCard')), pad: 30, zmax: 2.0 };
+    if (t < 16.75) return { region: () => U(b('import-42', 'HeroCard'), b('import-42', 'ActivePanel')), pad: 30, zmax: 2.0 };
+    if (t < 18.9) return { region: () => U(b('checkpoint', 'CheckApps')), pad: 30, zmax: 1.85 };
     return { region: () => U(b('done', 'Receipt'), b('done', 'DoneBig')), pad: 30, zmax: 1.8 };
   },
 
@@ -105,11 +118,12 @@ export default {
     const { prog, ease } = S, o = S.o;
     // beat 1: what it is
     setHl(o.h1, t, 0.15, 4.15, prog(t, .9, 1.4));
-    show(o.l0, t, 0.3, 2.45);
-    show(o.l1, t, 2.55, 4.15);
+    show(o.l0, t, 0.3, 1.85);
+    setHl(o.free, t, 1.9, 4.15, prog(t, 2.2, 2.6));         // "free" is big and marked before 2.5 s
+    show(o.l1, t, 2.4, 4.15);
     // beat 2: choose
     setHl(o.h2, t, 4.3, 8.9, prog(t, 4.8, 5.3));
-    show(o.l2, t, 4.6, 8.9);
+    o.chips.forEach((c, i) => show(c, t, 4.8 + i * .1, 8.9, 16));
     // beat 3: pairing code; the Signal wipe switches from the old PC to the new one
     setHl(o.h3, t, 9.05, 13.95, prog(t, 9.6, 10.1));
     show(o.l3, t, 9.4, 13.95);
@@ -119,19 +133,19 @@ export default {
     // which PC we look at
     const lab = (e, a, b) => { show(e, t, a, b, 8); e.style.left = sr.x + 'px'; e.style.top = sr.y - 46 + 'px'; };
     lab(o.oldPc, 3.5, 10.0);
-    lab(o.newPc, 10.3, 21.2);
+    lab(o.newPc, 10.3, 20.6);
     // beat 4: moving
-    setHl(o.h4, t, 14.1, 19.55, prog(t, 14.6, 15.1));
-    show(o.l4, t, 14.4, 17.3);
-    show(o.l5, t, 17.45, 19.55);
+    setHl(o.h4, t, 14.1, 18.75, prog(t, 14.6, 15.1));
+    show(o.l4, t, 14.4, 16.6);
+    show(o.l5, t, 16.85, 18.75);
     // beat 5: done
-    setHl(o.h5, t, 19.7, 21.0, prog(t, 20.15, 20.6));
-    show(o.l6, t, 19.95, 21.0);
+    setHl(o.h5, t, 18.9, 20.3, prog(t, 19.3, 19.7));
+    show(o.l6, t, 19.1, 20.3);
     // "Free.*" -> "*But please buy me a coffee. – Paul", with his photo, then the reasons
-    o.kin.frame(t, [[21.65, 23.65], [23.65, 24.85], [24.85, 26.0]]);
+    o.kin.frame(t, [[21.0, 24.0], [24.0, 25.0], [25.0, 26.0]]);
     const cw = o.coffee.offsetWidth;
     Object.assign(o.coffee.style, { left: (W - cw) / 2 + 'px', top: H / 2 + 160 + 'px' });
-    show(o.coffee, t, 22.25, 23.65, 14);
+    show(o.coffee, t, 21.45, 24.0, 14);                     // 2.5 s to read the footnote
     // end card
     o.end.frame(t, 26.0);
   },
@@ -142,7 +156,7 @@ export default {
     return [
       ...TYPING.flatMap(([a, b, n]) => keys(a, b, n)),
       ...CLICKS.map((at) => ({ at, s: 'click' })),
-      { at: 9.72, s: 'whoosh' }, { at: 12.25, s: 'chime' }, { at: 19.75, s: 'chime' }, { at: 21.65, s: 'thump' }, { at: 26.0, s: 'chime2' },
+      { at: 9.72, s: 'whoosh' }, { at: 12.25, s: 'chime' }, { at: 18.95, s: 'chime' }, { at: 21.0, s: 'thump' }, { at: 26.0, s: 'chime2' },
     ];
   },
 };

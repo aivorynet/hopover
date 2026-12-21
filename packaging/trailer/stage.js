@@ -84,8 +84,9 @@ function springCamera(t, sr) {
   const T = shotTarget(t, sr);
   spring.target = T;
   const dt = spring.t == null ? 0 : t - spring.t;
+  const snap = (cut.snaps ?? []).some((s) => spring.t != null && spring.t < s && t >= s); // a hard cut: no pan
   spring.t = t;
-  if (spring.x == null || dt <= 0 || dt > .5) { spring.x = { ...T }; spring.v = { cx: 0, cy: 0, lz: 0 }; }
+  if (spring.x == null || dt <= 0 || dt > .5 || snap) { spring.x = { ...T }; spring.v = { cx: 0, cy: 0, lz: 0 }; }
   else {
     const w = cut.omega ?? 6.5, n = 6, h = dt / n;
     for (let i = 0; i < n; i++) for (const k of ['cx', 'cy', 'lz']) {

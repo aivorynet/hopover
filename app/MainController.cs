@@ -1285,7 +1285,7 @@ namespace Hopover.App
         {
             F<TextBlock>("PledgeText").Text = "I promise: if my move works, Paul gets his coffee at the end. A promise is a promise - even on the internet.";
             F<TextBlock>("PriceNote").Text = Branding.PriceLabel.ToUpperInvariant().Replace(", ", " \u00B7 ");
-            F<TextBlock>("TicketNo").Text = "NO. " + Pledge.TicketNo;
+            F<TextBlock>("TicketNo").Text = "NO. " + (Neutral ? "HOP-2026-1042" : Pledge.TicketNo);
             F<TextBlock>("TicketFrom").Text = PcName.ToUpperInvariant();
             F<TextBlock>("LicenceLine").Text = "Source available under " + Branding.LicenceName + ".";
             F<TextBlock>("SignedLine").Text = "";
@@ -1488,7 +1488,7 @@ namespace Hopover.App
                 new ReceiptLine { What = "Steps that failed", N = importRows.Count(r => r.State == "failed").ToString("N0") },
             };
             F<ItemsControl>("ReceiptLines").ItemsSource = lines;
-            F<TextBlock>("ReceiptNo").Text = "NO. " + Pledge.TicketNo;
+            F<TextBlock>("ReceiptNo").Text = "NO. " + (Neutral ? "HOP-2026-1042" : Pledge.TicketNo);
             F<TextBlock>("CoffeeLabel").Text = Branding.PriceLabel.ToUpperInvariant().Replace(", ", " · ");
             F<Button>("BtnReview").Content = "Leave a review on " + Branding.ReviewSite;
             RefreshPaid();
@@ -1605,7 +1605,8 @@ namespace Hopover.App
             bool n = Neutral;
             string oldPc = n ? "OLD-PC" : "MADPPIPER-2022", newPc = n ? "NEW-PC" : "NEWPC-2026", user = n ? "sam" : "pp";
             string home = n ? @"C:\Users\sam" : @"C:\Users\pp", work = n ? @"C:\Projects" : @"C:\java\workspace";
-            double total = n ? 412e9 : 697e9;
+            // Neutral: the ticked rows of the scan below (Videos stays behind), so every screen shows the same total.
+            double total = n ? (186e9 + 38.1e9 + 31.7e9 + 12.6e9 + 6.4e9 + 2.1e9) : 697e9;
             int chunks = n ? 318 : 486, apps = n ? 96 : 312;
             // Trailer states: "import-42" = 42 % moved, "connect-2" = the code half typed.
             int pct = 42, typed = -1;
@@ -1640,7 +1641,7 @@ namespace Hopover.App
                     F<ProgressBar>("ScanBar").Value = 1;
                     F<TextBlock>("ScanText").Text = "Scan done. Untick whatever should stay behind.";
                     F<Button>("BtnExport").IsEnabled = true;
-                    ShowScanCode(n ? "3-alpha-bravo-cafe" : "7-yankee-orange-vision", "Connected: " + newPc + ". It waits for this PC.");
+                    ShowScanCode(n ? "3-alpha-bravo-cafe" : "7-yankee-orange-vision", n ? null : "Connected: " + newPc + ". It waits for this PC.");
                     F<UIElement>("OldCertPanel").Visibility = Visibility.Visible;
                     F<TextBlock>("CloudNote").Text = "OneDrive, SeaDrive and Google Drive stay out of the move: they sync after sign-in.";
                     ShowPage("PageScan", "Old PC");
@@ -1711,7 +1712,7 @@ namespace Hopover.App
                     F<TextBlock>("ConnectText").Text = "Connected to " + oldPc + ".";
                     F<TextBlock>("ConnectText").Foreground = (Brush)Window.FindResource("Ink");
                     F<TextBlock>("SummaryTitle").Text = oldPc + "  ·  " + user;
-                    F<TextBlock>("SummaryText").Text = n ? "96 apps  ·  412 GB in 318 chunks  ·  6 scheduled tasks  ·  WSL: Ubuntu"
+                    F<TextBlock>("SummaryText").Text = n ? "96 apps  ·  " + Fmt.Size(total) + " in 318 chunks  ·  6 scheduled tasks  ·  WSL: Ubuntu"
                                                          : "312 apps  ·  697 GB in 486 chunks  ·  15 scheduled tasks  ·  WSL: Ubuntu-22.04";
                     F<UIElement>("ImportCard").Visibility = Visibility.Visible;
                     appChoices.Clear();
@@ -1724,7 +1725,7 @@ namespace Hopover.App
                 case "import":
                     FillSteps(importRows, ImportSteps, null);
                     importRows[0].State = "done"; importRows[1].State = "running"; importRows[2].State = "running";
-                    importRows[1].Detail = "winget: " + Math.Max(1, apps * pct / 100) + " of " + apps;
+                    importRows[1].Detail = n ? "winget: " + Math.Max(1, apps * pct / 100) + " of " + apps : "winget: 41 of 312";
                     ShowPage("PageImport", "New PC");
                     OnImportEvent("STEP", "files start");
                     var items = n ? new[] { work + @"\website", home + @"\Videos", home + @"\Pictures", home + @"\.gradle\caches" }
@@ -1732,14 +1733,14 @@ namespace Hopover.App
                     for (int i = 0; i < 4; i++) OnImportEvent("ITEM", i + " " + chunks + " " + (40e9 / (i + 1)) + " " + items[i]);
                     double moved = total * pct / 100;
                     OnImportEvent("PROGRESS", ((long)moved) + " " + ((long)total) + " 120000000000");
-                    F<TextBlock>("HeroRate").Text = "112 MB/s  ·  about " + ((total - moved) / 112e6 / 3600).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " h left";
-                    F<TextBlock>("HeroItem").Text = "Chunk " + (chunks * pct / 100) + " of " + chunks + " done";
+                    F<TextBlock>("HeroRate").Text = n ? "112 MB/s  ·  about " + ((total - moved) / 112e6 / 3600).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " h left" : "112 MB/s  ·  about 1.0 h left";
+                    F<TextBlock>("HeroItem").Text = n ? "Chunk " + (chunks * pct / 100) + " of " + chunks + " done" : "Chunk 212 of 486 done";
                     F<UIElement>("HeroHazard").Visibility = Visibility.Visible;
                     break;
                 case "checkpoint":
                     FillSteps(importRows, ImportSteps, null);
                     sumBytes = (long)total; sumDistros = 2;
-                    OnImportEvent("PROGRESS", ((long)(total * 0.31)) + " " + ((long)total) + " 120000000000");
+                    OnImportEvent("PROGRESS", ((long)(total * (n ? 0.8 : 0.31))) + " " + ((long)total) + " 120000000000");
                     var sample = new List<AppRow>
                     {
                         new AppRow { Name = "1Password", Check = "Does it unlock?", Launch = "x" },

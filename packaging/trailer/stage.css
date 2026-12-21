@@ -35,7 +35,8 @@ html, body { margin: 0; padding: 0; background: var(--bg); overflow: hidden; }
 .logo { display: flex; align-items: center; }
 .logo svg { height: 100%; width: auto; display: block; }
 .logo span { font-family: var(--display); line-height: 1; color: var(--ink); }
-.cta { position: absolute; display: flex; align-items: stretch; height: 92px; font: 40px/1 var(--title); }
+.chip { position: absolute; font: 32px/1 var(--mono); padding: 13px 18px; border: 1.5px solid var(--ink); background: var(--paper); white-space: nowrap; }
+.cta { white-space: nowrap; position: absolute; display: flex; align-items: stretch; height: 92px; font: 40px/1 var(--title); }
 .cta span { background: var(--ink); color: var(--paper); padding: 0 40px; display: flex; align-items: center; }
 .cta i { background: var(--acc); color: var(--ink); width: 92px; display: flex; align-items: center; justify-content: center; font-style: normal; font-family: var(--semi); }
 .small { position: absolute; font: 22px/1.35 var(--text); color: var(--steel); }

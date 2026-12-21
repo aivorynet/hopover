@@ -25,6 +25,8 @@ namespace Hopover.App
             Directory.CreateDirectory(dir);
             Pledge.Sample = true;
             MainController.Neutral = Trailer;
+            // The trailer shows English screens: "37.3 GB", not the "37,3 GB" of a German Windows.
+            if (Trailer) System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
             if (Trailer) { Next(app, dir, 0); return; }
             try
             {

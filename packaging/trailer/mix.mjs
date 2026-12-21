@@ -50,7 +50,7 @@ ff([...inputs, '-filter_complex', graph, '-map', '[out]', '-ar', '48000', '-c:a'
 const err = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
 const I = Number([...err.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].pop()?.[1]);
 const gain = Number.isFinite(I) ? -16 - I : 0;
-ff(['-i', tmp, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.89:level=false`, '-ar', '48000', '-c:a', 'pcm_s16le', out]);
+ff(['-i', tmp, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:level=false`, '-ar', '48000', '-c:a', 'pcm_s16le', out]);
 rmSync(tmp);
 console.log(`loudness ${I.toFixed(1)} LUFS -> gain ${gain.toFixed(1)} dB`);
 console.log(out, `(${ev.length} sounds${a.music ? ' + music' : ''})`);
