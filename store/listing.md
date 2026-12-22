@@ -108,8 +108,9 @@ Leave empty (standard Microsoft Store license terms). Source license: see LICENS
 
 ## Screenshots (1366x768 or larger, PNG; up to 10)
 
-Upload `store\screenshots\store\01..06-*.png` (1920x1200). Render again with
-`$env:HOPOVER_SHOT_SCALE='1.5'; dist\Hopover.exe --shot store\screenshots`. Captions:
+Upload `store\screenshots\store\01..06-*.png` (1920x1200). They are the neutral trailer shots
+(`packaging\trailer\out\shots`, invented user "sam"), scaled down. Do not upload the output of `--shot`: it shows
+real folder and project names of this PC. Captions:
 1. "Move to your new PC. All of it."
 2. "Choose what moves"
 3. "One pairing code links both PCs, encrypted"
