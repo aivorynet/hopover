@@ -145,6 +145,16 @@
     "HKCU\\Keyboard Layout\\Substitutes"
   ],
 
+  "_registrySkipWindows8": "Not taken from a Windows 8.1 PC: their format or look belongs to that Windows.",
+  "registrySkipWindows8": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Taskband",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes",
+    "HKCU\\Software\\Microsoft\\Windows\\DWM",
+    "HKCU\\Software\\Microsoft\\Windows\\Shell\\Bags\\1\\Desktop",
+    "HKCU\\Control Panel\\Colors"
+  ],
+
   "_registryDropSections": "Sections (regex, on the [key] line) that the import leaves out of a .reg file: Store app registrations and this machine's own class data.",
   "registryDropSections": "^\\[HKEY_CURRENT_USER\\\\Software\\\\Classes\\\\(Local Settings|ActivatableClasses|AppUserModelId|Installer|VirtualStore|AppX[^\\\\\\]]*|Extensions|PackagedCom|Applications\\\\[^\\\\\\]]*WindowsApps)",
 
@@ -190,6 +200,34 @@
     "^OpenSCAD": "OpenSCAD.OpenSCAD",
     "^Microsoft 365 Apps": "Microsoft.Office",
     "^FileZilla": "TimKosse.FileZilla.Client"
+  },
+
+  "_appMapNoWinget": "Used on top of appMap only when the old PC has no winget (Windows 8.1, an old Windows 10): common apps whose name there is not their winget name.",
+  "appMapNoWinget": {
+    "^7-Zip": "7zip.7zip",
+    "^Notepad\\+\\+": "Notepad++.Notepad++",
+    "^VLC media player": "VideoLAN.VLC",
+    "^Mozilla Firefox": "Mozilla.Firefox",
+    "^Mozilla Thunderbird": "Mozilla.Thunderbird",
+    "^Git( version .*)?$": "Git.Git",
+    "^WinRAR": "RARLab.WinRAR",
+    "^KeePass Password Safe 2": "DominikReichl.KeePass",
+    "^LibreOffice \\d": "TheDocumentFoundation.LibreOffice",
+    "^PuTTY": "PuTTY.PuTTY",
+    "^Node\\.js$": "OpenJS.NodeJS.LTS",
+    "^Zoom( Workplace)?( \\(|$)": "Zoom.Zoom",
+    "^TeamViewer": "TeamViewer.TeamViewer",
+    "^Spotify$": "Spotify.Spotify",
+    "^Steam$": "Valve.Steam",
+    "^Microsoft Visual Studio Code": "Microsoft.VisualStudioCode",
+    "^Audacity": "Audacity.Audacity",
+    "^paint\\.net": "dotPDN.PaintDotNet",
+    "^Dropbox$": "Dropbox.Dropbox",
+    "^Greenshot": "Greenshot.Greenshot",
+    "^OBS Studio": "OBSProject.OBSStudio",
+    "^Java 8 ": "Oracle.JavaRuntimeEnvironment",
+    "^Microsoft Visual C\\+\\+ 20(15|17|19|22).*\\(x64\\)": "Microsoft.VCRedist.2015+.x64",
+    "^Microsoft Visual C\\+\\+ 20(15|17|19|22).*\\(x86\\)": "Microsoft.VCRedist.2015+.x86"
   },
 
   "_baseApps": "Regexes on winget ids, in order. These install before everything else, when the old PC has them: other installers and the files lean on them.",

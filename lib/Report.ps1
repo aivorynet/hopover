@@ -50,6 +50,12 @@ function Write-Checklist([string]$Store, $Manifest, [hashtable]$Notes) {
     $rest = @($s.Credentials | Where-Object { $_ } | Sort-Object -Unique | Where-Object { $t = $_; -not ($moved | Where-Object { $t -like "*$_*" }) })
     if ($rest) { foreach ($c in $rest) { $L.Add("- [ ] $c") } } else { $L.Add('- none') }
     $L.Add('')
+    $limits = @($Manifest.Limits | Where-Object { $_ })
+    if ($limits) {
+        $L.Add('## Because the old PC has an older Windows')
+        foreach ($x in $limits) { $L.Add("- [ ] $x") }
+        $L.Add('')
+    }
     $L.Add('## Programs that came as a folder, not through an installer')
     $L.Add('Start each one once. A program with a licence, a driver or a service can ask to be installed again.')
     $prog = @(Read-Json "$Store\apps\programs.json" | Where-Object { $_ })
@@ -64,7 +70,7 @@ function Write-Checklist([string]$Store, $Manifest, [hashtable]$Notes) {
     $L.Add("- [ ] Compare with the full list of the old PC: ``$Store\apps\registry.json``")
     $L.Add('')
     $L.Add('## Windows and network')
-    foreach ($f in @(Read-Json "$Store\system\features-absent.json" | Where-Object { $_ })) { $L.Add("- [ ] Windows feature $f is not available on this edition (Windows Home has no Hyper-V; WSL and Docker work without it).") }
+    foreach ($f in @(Read-Json "$Store\system\features-absent.json" | Where-Object { $_ })) { $L.Add("- [ ] Windows feature $f is not available on this Windows (Windows Home has no Hyper-V; WSL and Docker work without it).") }
     foreach ($w in @(Get-ChildItem "$Store\system\wireguard\*.conf" -ErrorAction SilentlyContinue)) {
         $L.Add("- [ ] WireGuard: Import tunnel from file ``$($w.FullName)``. Stop the tunnel on the old PC first: one key, one PC at a time.")
     }
@@ -138,6 +144,7 @@ function Write-Preview([string]$Store, $Manifest, [hashtable]$Notes, [string]$Ap
     & $section 'Junctions and links' @($Notes.Links | Sort-Object)
     & $section 'Apps' @(if ($AppsLog) { Get-Content $AppsLog -Encoding UTF8 -ErrorAction SilentlyContinue })
     & $section 'All steps in order' @(Get-Content $script:Log -Encoding UTF8 -ErrorAction SilentlyContinue)
+    & $section 'Because the old PC has an older Windows' @($Manifest.Limits)
     & $section 'What Hopover leaves out' @(
         'Browser profiles (they sync after sign-in), OneDrive and SeaDrive folders (they sync after sign-in)',
         'The Docker disk with images (a running disk cannot be copied; images come back with a pull)',
@@ -159,12 +166,12 @@ function Invoke-Verify {
     $tmp = Join-Path $env:TEMP 'hopover-verify-winget.json'
     winget export -o $tmp --accept-source-agreements 2>&1 | Out-Null
     $now = @((Read-Json $tmp).Sources.Packages.PackageIdentifier)
-    $was = @((Read-Json "$Store\apps\winget.json").Sources.Packages.PackageIdentifier)
+    $was = @((Read-Json "$Store\apps\winget.json").Sources.Packages.PackageIdentifier | Where-Object { $_ })
     $skip = Get-AppSkip $Store
     foreach ($id in $was | Where-Object { $now -notcontains $_ -and $Config.appSkip -notcontains $_ -and $skip -notcontains $_ }) { $gaps.Add("app $id") }
     $choco = Join-Path $env:ProgramData 'chocolatey\bin\choco.exe'
     $wanted = @(Read-Json "$Store\apps\choco.json" | Where-Object { $_ -and $skip -notcontains "choco:$($_.Id)" })
-    $has = @(if ($wanted -and (Test-Path $choco)) { & $choco list --limit-output 2>$null | ForEach-Object { ("$_" -split '\|')[0] } })
+    $has = @(if ($wanted -and (Test-Path $choco)) { Get-ChocoLocal $choco | ForEach-Object { ("$_" -split '\|')[0] } })
     foreach ($p in $wanted | Where-Object { $has -notcontains $_.Id }) { $gaps.Add("choco $($p.Id)") }
 
     $vars = Read-Json "$Store\env.json"

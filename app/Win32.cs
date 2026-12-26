@@ -67,6 +67,13 @@ namespace Hopover.App
             catch (EntryPointNotFoundException) { return null; }
         }
 
+        /// <summary>9600 = Windows 8.1, 10240 to 19045 = Windows 10, 22000 and up = Windows 11. int.MaxValue when unreadable.</summary>
+        public static int WindowsBuild()
+        {
+            var v = Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild", null) as string;
+            return int.TryParse(v, out int n) ? n : int.MaxValue;
+        }
+
         public static bool IsLocalFixedPath(string path)
         {
             try

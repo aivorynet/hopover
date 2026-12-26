@@ -56,6 +56,16 @@ function Get-MigrationConfig([string]$Root) {
     Read-Json (Join-Path $Root 'config\include.json')
 }
 
+# The build number: 9600 = Windows 8.1, 10240 to 19045 = Windows 10, 22000 and up = Windows 11 (its ProductName still says 10).
+function Get-WindowsBuild { [int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuild }
+
+# The packages on this PC as "id|version". Before 2.0 a plain "choco list" lists the whole online feed; from 2.0 on --local-only is an error.
+function Get-ChocoLocal([string]$Exe) {
+    $major = [int](("$(& $Exe --version 2>$null | Select-Object -Last 1)" -split '\.')[0] -replace '\D', '')
+    $more = @(if ($major -lt 2) { '--local-only' })
+    & $Exe list --limit-output @more 2>$null
+}
+
 function Test-Admin {
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
     (New-Object Security.Principal.WindowsPrincipal $id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)

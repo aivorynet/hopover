@@ -59,6 +59,19 @@ User steps: `README.md`.
 - `.gitlab-ci.yml` deploys only the meeting point (`rendezvous\`). `dist\Hopover.exe` in git is a local build; the release is built new.
 - The exe is unsigned: SmartScreen warns. This repo is public, history included: no secrets in files, ever.
 
+## Older Windows on the old PC (2026-12-26)
+
+- Windows 10 -> 11: supported and advertised. Windows 8.1 as the OLD PC only: written, simulated (`tests\old-windows-test.ps1`), NEVER run on
+  a real 8.1. The README says so (Paul, 2026-12-26); not in the Store listing or the trailers. Portable exe only (MSIX MinVersion 19041).
+- 8.1 needs .NET 4.8 and WMF 5.1 by hand: `app\Requirements.cs` says so and opens the download page. Windows 8.0 can get neither: a clear "no".
+- New PC: build 17763 or newer (winget). Checked in the GUI and in `Invoke-Import`.
+- Use `Get-WindowsBuild` (CurrentBuild), never ProductName: Windows 11 says "Windows 10" there.
+- `Get-OldPcLimits` -> `Limits` in the manifest -> checklist and preview: what the older Windows cannot give (Start pins, WSL before 1903, tar before 1803).
+- No winget on the old PC: `appMap` + `appMapNoWinget` give ids, the other names go to `unmatched.json` (search by name on the new PC). No program folders then.
+- From 8.1 stay behind: `registrySkipWindows8`, the power plan, the `SecureProtocols` value.
+- `Get-ChocoLocal`: before Chocolatey 2.0 a plain `choco list` lists the online feed.
+- The coffee link in the app carries `client_reference_id=hopover-<store|exe>-<version>` (`Branding.CoffeeUrl`); the website uses `hopover-site`.
+
 ## Catch-up (old PC stays in use)
 
 - New PC: `import -Catchup` -> `Hopover.exe --link refresh` -> server op `refresh` runs the fixed

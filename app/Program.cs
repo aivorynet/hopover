@@ -28,6 +28,14 @@ namespace Hopover.App
         {
             // Headless link verbs (serve, copy, selftest...) run before any WPF code: they start fast and need no window.
             if (args.Length >= 1 && args[0] == "--link") return Hopover.Link.LinkMain.Run(args.Skip(1).ToArray());
+            if (Array.IndexOf(args, "--shot") < 0 && !Requirements.Met()) return 1;
+            return RunApp(args);
+        }
+
+        // Apart from Main: an old .NET Framework must reach the check above before it compiles this.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static int RunApp(string[] args)
+        {
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             Pledge.Load();
             app.Resources.MergedDictionaries.Add(Res.Load<ResourceDictionary>("Theme.xaml"));

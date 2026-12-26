@@ -6,8 +6,10 @@ namespace Hopover.App
     /// </summary>
     static class Branding
     {
-        // TODO(Paul): the Stripe Payment Link for the coffee.
-        public const string CoffeeUrl = "https://buy.stripe.com/5kQbJ3csm21Xfz64DhdjO00";
+        // The Stripe Payment Link for the coffee. Stripe keeps client_reference_id with the payment: hopover-store-1_1_41 or hopover-exe-1_1_41
+        // (the website uses hopover-site). Only letters, digits, "-" and "_": Stripe drops the whole value otherwise. Nothing about the PC or the user.
+        public static string CoffeeUrl => "https://buy.stripe.com/5kQbJ3csm21Xfz64DhdjO00?client_reference_id=hopover-" +
+            (Win32.IsStoreCopy() ? "store" : "exe") + "-" + BuildInfo.Version.Replace('.', '_');
         // The review dialog in the Store app. Only for the Store version: the Store takes reviews from its own users.
         public const string ReviewUrl = "ms-windows-store://review/?ProductId=9MXW03T66MRB";
         // The public Store page: for the portable exe, and when the Store app does not open.

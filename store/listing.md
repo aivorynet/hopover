@@ -65,7 +65,7 @@ Free to use. If it works for you, a review helps a lot.
 
 ## What's new in this version
 
-Hopover repairs missing program files before a move starts, and tells you when an antivirus blocks it. The review button opens the Microsoft Store.
+Better moves from an older Windows 10: Hopover finds your apps by name when the old PC has no winget, it works with older Chocolatey versions, and the checklist names what an older Windows cannot move.
 
 ## Product features (max 20, 200 chars each)
 
@@ -191,7 +191,7 @@ Kostenlos. Wenn der Umzug klappt, hilft eine Bewertung sehr.
 
 ### What's new
 
-Hopover stellt fehlende Programmdateien vor dem Umzug wieder her und sagt dir, wenn ein Virenscanner es blockiert. Der Bewertungs-Button öffnet den Microsoft Store.
+Bessere Umzüge von einem älteren Windows 10: Hopover findet deine Apps über den Namen, wenn der alte PC kein winget hat, kommt mit älteren Chocolatey-Versionen zurecht, und die Checkliste nennt, was ein älteres Windows nicht mitgeben kann.
 
 ### Product features
 

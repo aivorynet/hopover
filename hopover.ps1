@@ -117,6 +117,8 @@ function Invoke-Inventory {
         User       = $env:USERNAME
         Profile    = $env:USERPROFILE
         Created    = (Get-Date).ToString('s')
+        WindowsBuild = Get-WindowsBuild
+        Limits     = @(Get-OldPcLimits)
         OneDrive   = @($env:OneDrive, $env:OneDriveCommercial, $env:OneDriveConsumer | Where-Object { $_ } | Sort-Object -Unique)
         CloudRoots = @(Get-CloudRoots)
         Plan       = $plan
@@ -372,6 +374,8 @@ function Get-SyncNotes([string]$Dir, [string]$Hold, [hashtable]$Notes, [switch]$
 
 function Invoke-Import {
     Assert-Admin
+    # winget needs Windows 10 1809. An older Windows works as the old PC only.
+    if ((Get-WindowsBuild) -lt 17763) { throw 'The new PC needs Windows 11, or Windows 10 version 1809 or newer.' }
     Connect-OldPc
     $baseline = Read-Json "$Store\baseline.json"
     if ($Catchup) {

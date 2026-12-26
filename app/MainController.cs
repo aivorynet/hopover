@@ -111,7 +111,15 @@ namespace Hopover.App
             SetupCoffee();
 
             Click("BtnOld", StartScan);
-            Click("BtnNew", () => { ShowPage("PageConnect", "New PC"); F<TextBox>("CodeBox").Focus(); });
+            Click("BtnNew", () =>
+            {
+                if (Win32.WindowsBuild() < 17763)   // winget needs Windows 10 1809
+                {
+                    ShowDialog("This Windows is too old for the new PC", "The new PC needs Windows 11, or Windows 10 version 1809 or newer. This PC can be the old PC.", "OK", null, null);
+                    return;
+                }
+                ShowPage("PageConnect", "New PC"); F<TextBox>("CodeBox").Focus();
+            });
             Click("BtnExport", StartExport);
             Click("BtnStopShare", StopSharing);
             Click("BtnConnect", () => _ = Connect());
@@ -1004,6 +1012,8 @@ namespace Hopover.App
             }
             from = "link";
             int appCount = Json.List(Json.Get(got.Apps, "Sources")).Sum(s => Json.List(Json.Get(s, "Packages")).Count());
+            // An old PC without winget has no such list: its apps are in the other lists.
+            if (appCount == 0) appCount = Json.List(got.Extra).Count() + Json.List(got.UserScope).Count() + Json.List(got.Unmatched).Count();
             int taskCount = Json.List(got.Tasks).Count();
             var plan = Json.List(Json.Get(m, "Plan")).ToList();
             long bytes = plan.Sum(p => Json.Long(p, "Bytes"));

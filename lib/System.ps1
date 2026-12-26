@@ -1,14 +1,48 @@
 # Apps, env vars, settings, Wi-Fi, drives, printers, certificates, WSL, Docker, scheduled tasks.
 # Each Export-* writes into the store on the old PC; each Import-* reads it on the new PC.
 
+# What an older Windows on the old PC cannot give to a new one. These lines go into the checklist and the preview.
+function Get-OldPcLimits {
+    $build = Get-WindowsBuild
+    if ($build -lt 22000) { 'Start pins: Windows 11 has a new Start menu that cannot read the old one. Pin your apps again.' }
+    if ($build -lt 10240) {
+        'Taskbar pins, theme, colors, desktop icon positions and the power plan of Windows 8.1 do not fit a newer Windows: they did not move.'
+        if (Test-Path "$env:USERPROFILE\OneDrive") {
+            'OneDrive: Microsoft ended its app for Windows 8.1 in 2022, so newer files can be on the old PC only. Compare the OneDrive folders before you give the old PC away.'
+        }
+    }
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+        'Apps: the old PC has no winget, so Hopover found the apps by name. Programs without a package did not move as a folder: install them by hand (list: apps\registry.json in the store).'
+    }
+    if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) {
+        foreach ($s in @(Get-PgServices)) { "PostgreSQL $($s.Name): this Windows has no tar, so the data did not move. Use pg_dumpall on the old PC." }
+    }
+    # wsl.exe can list and export distros since Windows 10 1903; before that the list looks empty.
+    if ($build -lt 18362) {
+        Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss' -ErrorAction SilentlyContinue |
+            ForEach-Object { (Get-ItemProperty $_.PSPath).DistributionName } | Where-Object { $_ -and $Config.wslSkip -notcontains $_ } |
+            ForEach-Object { "WSL $($_): this Windows cannot export it. Update the old PC to Windows 10 22H2 and prepare again." }
+    }
+}
+
 # ---------- apps ----------
+# No winget (Windows 8.1, an old Windows 10): the names come from the uninstall list, and the new PC searches winget for each one.
+function Get-AppsWithoutWinget($Entries, [string[]]$Known) {
+    @($Entries | Where-Object { $_ -and $_.DisplayName -and -not (Test-UnderAny "$($_.InstallLocation)".Trim('"') @($env:USERPROFILE)) } | ForEach-Object { $_.DisplayName } |
+        Where-Object { $n = $_; -not ($Known | Where-Object { $n -match $_ }) } |
+        ForEach-Object { ($_ -replace '\s*\((x64|x86|64[- ]?bit|32[- ]?bit)[^)]*\)', '').Trim() } | Where-Object { $_ } | Sort-Object -Unique)
+}
+
 function Export-Apps([string]$Store, $Config) {
     $json = Join-Path $Store 'apps\winget.json'
     New-Item -ItemType Directory -Path (Split-Path $json) -Force | Out-Null
-    # winget prints the packages it cannot map; keep them for the checklist.
-    $msg = winget export -o $json --accept-source-agreements 2>&1
-    $msg | Where-Object { "$_" -match 'not available|nicht verf' } | Set-Content (Join-Path $Store 'apps\winget-unmatched.txt') -Encoding UTF8
-    Write-Json @(Get-UnmatchedNames $msg) (Join-Path $Store 'apps\unmatched.json')
+    $hasWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)
+    if ($hasWinget) {
+        # winget prints the packages it cannot map; keep them for the checklist.
+        $msg = winget export -o $json --accept-source-agreements 2>&1
+        $msg | Where-Object { "$_" -match 'not available|nicht verf' } | Set-Content (Join-Path $Store 'apps\winget-unmatched.txt') -Encoding UTF8
+        Write-Json @(Get-UnmatchedNames $msg) (Join-Path $Store 'apps\unmatched.json')
+    } else { Write-Note 'no winget on this PC: the new PC finds the apps by name' }
     $keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
             'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
             'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
@@ -17,21 +51,30 @@ function Export-Apps([string]$Store, $Config) {
         Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, URLInfoAbout |
         Sort-Object DisplayName -Unique |
         ConvertTo-Json | Set-Content (Join-Path $Store 'apps\registry.json') -Encoding UTF8
-    $ids = @((Read-Json $json).Sources | ForEach-Object { $_.Packages.PackageIdentifier })
+    $ids = @((Read-Json $json).Sources | ForEach-Object { $_.Packages.PackageIdentifier } | Where-Object { $_ })
     # Apps that winget export cannot match (Chrome, NVM, ...): appMap names their winget id.
-    $names = @((Read-Json (Join-Path $Store 'apps\registry.json')) | ForEach-Object { $_.DisplayName })
-    $extra = @(foreach ($p in $Config.appMap.PSObject.Properties) {
+    $installed = @(Read-Json (Join-Path $Store 'apps\registry.json'))
+    $names = @($installed | ForEach-Object { $_.DisplayName })
+    $map = @($Config.appMap.PSObject.Properties) + @(if (-not $hasWinget) { $Config.appMapNoWinget.PSObject.Properties | Where-Object { $_ } })   # an own include.json can lack it
+    $extra = @(foreach ($p in $map) {
         if ($ids -notcontains $p.Value -and ($names | Where-Object { $_ -match $p.Name })) { $p.Value }
-    }) | Sort-Object -Unique
-    Write-Json @($extra) (Join-Path $Store 'apps\extra.json')
+    })
+    if (-not $hasWinget) {
+        $py = '^Python 3\.(\d+)\.\d+ \('
+        $ids = @($names | ForEach-Object { if ($_ -match $py) { "Python.Python.3.$($Matches[1])" } } | Sort-Object -Unique)
+        Write-Json @(Get-AppsWithoutWinget $installed (@($map | ForEach-Object { $_.Name }) + $py)) (Join-Path $Store 'apps\unmatched.json')
+    }
     # Python installed for this user only: the venvs point at %LOCALAPPDATA%\Programs\Python, so the new PC
     # needs the same scope (an elevated winget would pick C:\Program Files).
     $user = @($ids | Where-Object { $_ -match '^Python\.Python\.3\.(\d+)$' -and (Test-Path "$env:LOCALAPPDATA\Programs\Python\Python3$($Matches[1])") })
     Write-Json @($user) (Join-Path $Store 'apps\user-scope.json')
+    if (-not $hasWinget) { $extra += @($ids | Where-Object { $user -notcontains $_ }) }
+    $extra = @($extra | Sort-Object -Unique)
+    Write-Json @($extra) (Join-Path $Store 'apps\extra.json')
     Write-Note "winget packages: $($ids.Count), extra from appMap: $($extra.Count) ($($extra -join ', ')), user scope: $($user -join ', ')"
     # Chocolatey keeps its own list; on this kind of PC half of the command-line tools live there.
     if (Get-Command choco -ErrorAction SilentlyContinue) {
-        $pk = @(choco list --limit-output 2>$null | ForEach-Object {
+        $pk = @(Get-ChocoLocal 'choco' | ForEach-Object {
             $p = "$_" -split '\|'
             if ($p.Count -eq 2 -and $p[0] -notmatch $Config.chocoSkip) { [pscustomobject]@{ Id = $p[0]; Version = $p[1] } }
         })
@@ -62,7 +105,7 @@ function Import-Choco([string]$Store, [string[]]$Flags) {
         Write-Note 'install Chocolatey'
         if (-not (Install-WingetId 'Chocolatey.Chocolatey' $Flags) -or -not (Test-Path $choco)) { return @($pk | ForEach-Object { "choco $($_.Id)" }) }
     }
-    $have = @(& $choco list --limit-output 2>$null | ForEach-Object { ("$_" -split '\|')[0] })
+    $have = @(Get-ChocoLocal $choco | ForEach-Object { ("$_" -split '\|')[0] })
     $failed = @()
     foreach ($p in $pk) {
         if ($have -contains $p.Id) { continue }
@@ -385,7 +428,8 @@ function Export-System([string]$Store, $Config) {
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
     Copy-Item "$env:SystemRoot\System32\drivers\etc\hosts" "$dir\hosts" -Force -ErrorAction SilentlyContinue
     $on = @(Get-WindowsOptionalFeature -Online -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Enabled' -and $_.FeatureName -notmatch $Config.featureSkip } | ForEach-Object { $_.FeatureName })
-    $caps = @(Get-WindowsCapability -Online -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Installed' -and $_.Name -match '^(OpenSSH|Rsat)' } | ForEach-Object { $_.Name })
+    # Windows 8.1 has no capabilities, and there the command itself is missing.
+    $caps = @(if (Get-Command Get-WindowsCapability -ErrorAction SilentlyContinue) { Get-WindowsCapability -Online -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Installed' -and $_.Name -match '^(OpenSSH|Rsat)' } | ForEach-Object { $_.Name } })
     $values = [ordered]@{}
     foreach ($p in $Config.registryMachineValues.PSObject.Properties) {
         $key = Get-Item ('Registry::' + $p.Name) -ErrorAction SilentlyContinue
@@ -505,9 +549,16 @@ function Export-Settings([string]$Store, $Config) {
     $dir = Join-Path $Store 'settings'
     New-Item -ItemType Directory -Path "$dir\reg", "$dir\wifi" -Force | Out-Null
     $i = 0
+    $win8 = (Get-WindowsBuild) -lt 10240
     foreach ($k in $Config.registry) {
         $i++
-        reg export $k (Join-Path "$dir\reg" ('win-{0:D2}.reg' -f $i)) /y 2>$null | Out-Null
+        if ($win8 -and @($Config.registrySkipWindows8) -contains $k) { continue }
+        $file = Join-Path "$dir\reg" ('win-{0:D2}.reg' -f $i)
+        reg export $k $file /y 2>$null | Out-Null
+        if ($win8 -and $k -like '*\Internet Settings' -and (Test-Path $file)) {
+            # A TLS choice from that time can switch off TLS 1.2 and 1.3: the new PC keeps its own.
+            [IO.File]::WriteAllText($file, ((Get-Content $file -Raw -Encoding Unicode) -replace '(?m)^"SecureProtocols"=.*\r?\n', ''), [Text.Encoding]::Unicode)
+        }
     }
     # App settings: every vendor key under HKCU\Software, except Windows, drivers and browsers.
     $vendors = @(Get-ChildItem 'HKCU:\Software' -ErrorAction SilentlyContinue |
@@ -537,7 +588,7 @@ function Export-Settings([string]$Store, $Config) {
         TimeZone  = (Get-TimeZone).Id
         Power     = $(((powercfg /getactivescheme) -join ' ') -replace '.*?([0-9a-f]{8}-[0-9a-f-]{27}).*', '$1')
     }
-    if ($win.Power -match '^[0-9a-f-]{36}$') { powercfg /export "$dir\power.pow" $win.Power | Out-Null }
+    if (-not $win8 -and $win.Power -match '^[0-9a-f-]{36}$') { powercfg /export "$dir\power.pow" $win.Power | Out-Null }
     Write-Json $win "$dir\windows.json"
     Export-Startup $dir
     Write-Note "app registry keys: $($vendors.Count) ($(($vendors.PSChildName) -join ', '))"
@@ -625,6 +676,8 @@ function Import-Startup([string]$Store, [switch]$WhatIf) {
     $base = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
     foreach ($x in @(Get-StartupItems)) {
         $was = @($old | Where-Object { $_.Name -eq $x.Name })[0]
+        # Part of Windows since 10 1703: an older PC has no such entry, and no install brought it.
+        if (-not $was -and $x.Name -eq 'SecurityHealth') { continue }
         $off = if ($was) { [bool]$was.Off } else { $true }
         if ($off -eq $x.Off) { continue }
         Write-Note ("startup {0}: {1}{2}" -f $x.Name, $(if ($off) { 'off' } else { 'on' }), $(if ($was) { '' } else { ' (new with an install)' }))
@@ -996,6 +1049,8 @@ function Get-PgServices {
 function Export-Databases([string]$Store) {
     # A database folder is consistent only with the server stopped. One archive: a later catch-up has no old files to mix in.
     $dir = Join-Path $Store 'postgres'
+    # Windows has tar since 10 1803. The checklist names the databases that stay (Get-OldPcLimits).
+    if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) { Write-Note 'no tar on this Windows: PostgreSQL data stays here'; return }
     foreach ($s in Get-PgServices) {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
         Write-Note "$($s.Name): stops for a moment, $($s.Data)"

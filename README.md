@@ -16,7 +16,7 @@
 
 <p>
   <b>Got a new Windows PC? Hopover moves everything from your old PC onto it.</b><br>
-  Apps, Windows settings, files, WSL and SSH keys. PC to PC over your own network, while you keep working. Windows 10 and 11.
+  Apps, Windows settings, files, WSL and SSH keys. PC to PC over your own network, while you keep working. Windows 10 and 11, and Windows 8.1 as the old PC.
 </p>
 
 Hopover is a Windows migration tool. Use it when you get a new PC and want it to work like your old one: the same apps, the same settings, the same files. Start it on both PCs, go do something else, and sit down at a new PC that already feels like yours. It's free, one file, no account. [Auf Deutsch](https://www.ilscipio.com/apps/hopover/).
@@ -79,6 +79,8 @@ So I built it. It's young - my own move is its first big test - so keep a backup
 
 ## Good to know
 
+- Coming from Windows 10? That works. Start pins are the one thing Windows 11 can't read from it, so you pin those again.
+- Coming from Windows 8.1? It works as the old PC, with the exe instead of the Store version. It needs two free Microsoft updates first, .NET Framework 4.8 and PowerShell 5.1 - Hopover tells you and opens the download page. This one is new and I haven't run it on a real 8.1 PC yet, so [tell me](https://github.com/aivorynet/hopover/issues) how it goes. Windows 8.0 and 7 don't work.
 - OneDrive, SeaDrive, Google Drive, Dropbox and other cloud folders stay out of the move. So do browser profiles. They all sync by themselves after you sign in.
 - Docker images come back with your next pull.
 - Epic, GOG, EA and Ubisoft games download again.

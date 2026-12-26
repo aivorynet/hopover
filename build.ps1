@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Builds dist\Hopover.exe: a .NET Framework 4.8 WPF app with the PowerShell engine inside.
-  Needs the Roslyn compiler (Visual Studio or Build Tools). The result runs on every Windows 10/11.
+  Needs the Roslyn compiler (Visual Studio or Build Tools). The result runs on every Windows 10/11 (8.1: see CLAUDE.md, "Older Windows").
 .EXAMPLE
   .\build.ps1            # build
   .\build.ps1 -Shots     # build, then render every screen to dist\shots\*.png
