@@ -309,7 +309,13 @@ function Invoke-Export {
     # Export only reads and shares; a dry run would still stop WSL and open shares.
     if ($WhatIf) { throw 'export has no dry run. Run inventory to see what would move.' }
     if (-not $Refresh) { Remove-Item "$Store\ready.json" -ErrorAction SilentlyContinue }
-    if ($Refresh) { $null = Invoke-Inventory }
+    if ($Refresh) {
+        # The link starts this without -Only: what the user switched off here stays off.
+        $script:Skip += Get-StepsOff $Store
+        $null = Invoke-Inventory
+    }
+    # Only the GUI passes the whole choice; "-Only docker" by hand repeats one step.
+    elseif (Test-GuiChild) { Save-StepChoice $Store @($ExportStepNames | Where-Object { Use-Step $_ }) }
     $m = Get-ExportManifest
     Invoke-Phase 'apps'     'Apps'                  { Export-Apps $Store $Config }
     Invoke-Phase 'env'      'Environment variables' { Export-EnvVars $Store }
@@ -392,6 +398,10 @@ function Invoke-Import {
     if (-not $m -or -not $m.Profile) { throw "$Store\manifest.json is missing or empty" }
     $old = $m.Profile
     $script:DriveLabels = $m.DriveLabels
+    $off = Get-StepsOff $Store
+    if ($off.Count) { Write-Note "switched off on the old PC: $($off -join ', ')"; $script:Skip += $off }
+    if ($Only.Count) { if ((Test-GuiChild) -and -not $WhatIf) { Save-ImportChoice $Store $Only } }
+    elseif ($Catchup) { $script:Skip += Get-ImportStepsOff $Store }
     if ($m.User -ne $env:USERNAME) { Write-Warn "user name changed: $($m.User) -> $env:USERNAME. Paths in configs that name $old need a check." }
     $notes = @{}
 
@@ -403,7 +413,7 @@ function Invoke-Import {
         if (-not $WhatIf) { Import-UserUninstall $Store $old $m.Plan }
     }
     if (-not $Catchup) {
-        Invoke-Phase 'base' 'First installs: WSL, Git, Docker, runtimes' { Import-Base $Store $Config -WhatIf:$WhatIf }
+        Invoke-Phase 'base' 'First installs: WSL, Git, Docker, runtimes' { Import-Base $Store $Config -Off $off -WhatIf:$WhatIf }
         if (-not $WhatIf -and (Test-RestartPending)) {
             # Nothing big has moved yet. Exit 3: the GUI asks for the restart, and the next start skips the done steps.
             Write-Note 'Windows needs a restart before the move goes on.' 'Yellow'

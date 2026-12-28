@@ -50,6 +50,12 @@ function Write-Checklist([string]$Store, $Manifest, [hashtable]$Notes) {
     $rest = @($s.Credentials | Where-Object { $_ } | Sort-Object -Unique | Where-Object { $t = $_; -not ($moved | Where-Object { $t -like "*$_*" }) })
     if ($rest) { foreach ($c in $rest) { $L.Add("- [ ] $c") } } else { $L.Add('- none') }
     $L.Add('')
+    $off = @(Get-StepsOff $Store) + @(Get-ImportStepsOff $Store) | Where-Object { $_ } | Sort-Object -Unique
+    if ($off) {
+        $L.Add('## Switched off by you')
+        $L.Add("These steps did not move: $($off -join ', '). To move one, switch it on (on the old PC: prepare the move again).")
+        $L.Add('')
+    }
     $limits = @($Manifest.Limits | Where-Object { $_ })
     if ($limits) {
         $L.Add('## Because the old PC has an older Windows')
@@ -162,29 +168,31 @@ function Invoke-Verify {
     if (-not $m) { Write-Warn "no manifest in $Store"; return @() }
     $script:DriveLabels = $m.DriveLabels
     $gaps = New-Object System.Collections.Generic.List[string]
+    # A step that the user switched off leaves no gap.
+    $off = @(Get-StepsOff $Store) + @(Get-ImportStepsOff $Store)
 
     $tmp = Join-Path $env:TEMP 'hopover-verify-winget.json'
     winget export -o $tmp --accept-source-agreements 2>&1 | Out-Null
     $now = @((Read-Json $tmp).Sources.Packages.PackageIdentifier)
-    $was = @((Read-Json "$Store\apps\winget.json").Sources.Packages.PackageIdentifier | Where-Object { $_ })
+    $was = @((Read-Json "$Store\apps\winget.json").Sources.Packages.PackageIdentifier | Where-Object { $_ -and $off -notcontains 'apps' })
     $skip = Get-AppSkip $Store
     foreach ($id in $was | Where-Object { $now -notcontains $_ -and $Config.appSkip -notcontains $_ -and $skip -notcontains $_ }) { $gaps.Add("app $id") }
     $choco = Join-Path $env:ProgramData 'chocolatey\bin\choco.exe'
-    $wanted = @(Read-Json "$Store\apps\choco.json" | Where-Object { $_ -and $skip -notcontains "choco:$($_.Id)" })
+    $wanted = @(Read-Json "$Store\apps\choco.json" | Where-Object { $_ -and $off -notcontains 'apps' -and $skip -notcontains "choco:$($_.Id)" })
     $has = @(if ($wanted -and (Test-Path $choco)) { Get-ChocoLocal $choco | ForEach-Object { ("$_" -split '\|')[0] } })
     foreach ($p in $wanted | Where-Object { $has -notcontains $_.Id }) { $gaps.Add("choco $($p.Id)") }
 
-    $vars = Read-Json "$Store\env.json"
+    $vars = if ($off -notcontains 'env') { Read-Json "$Store\env.json" }
     foreach ($p in $vars.User.PSObject.Properties) {
         if ($null -eq [Environment]::GetEnvironmentVariable($p.Name, 'User')) { $gaps.Add("user env $($p.Name)") }
     }
     foreach ($p in $vars.Machine.PSObject.Properties) {
         if ($null -eq [Environment]::GetEnvironmentVariable($p.Name, 'Machine')) { $gaps.Add("machine env $($p.Name)") }
     }
-    foreach ($s in @(Get-ChildItem "$Store\postgres\*.tgz" -ErrorAction SilentlyContinue)) {
+    foreach ($s in @(Get-ChildItem "$Store\postgres\*.tgz" -ErrorAction SilentlyContinue | Where-Object { $off -notcontains 'databases' })) {
         if (-not (Test-Path "$Store\postgres\$($s.BaseName).applied")) { $gaps.Add("database $($s.BaseName)") }
     }
-    foreach ($it in $m.Plan) {
+    foreach ($it in $m.Plan | Where-Object { $off -notcontains 'files' }) {
         $dst = ConvertTo-TargetPath $it.Path $m.Profile
         if (-not (Test-Path -LiteralPath $dst)) { $gaps.Add("$($it.Kind) $dst") }
     }
@@ -192,12 +200,12 @@ function Invoke-Verify {
     $have = @(Get-WslDistros)
     $wslMap = Read-Json "$Store\wsl\imported.json"
     foreach ($d in @(Read-Json "$Store\wsl\distros.json")) {
-        if (-not $d) { continue }
+        if (-not $d -or $off -contains 'wsl') { continue }
         $n = if ($wslMap -and $wslMap.($d.Name)) { $wslMap.($d.Name) } else { $d.Name }
         if ($have -notcontains $n) { $gaps.Add("wsl $n") }
     }
     foreach ($t in @(Read-Json "$Store\tasks\tasks.json")) {
-        if ($t -and -not (Get-ScheduledTask -TaskName $t.Name -TaskPath $t.Path -ErrorAction SilentlyContinue)) { $gaps.Add("task $($t.Path)$($t.Name)") }
+        if ($t -and $off -notcontains 'tasks' -and -not (Get-ScheduledTask -TaskName $t.Name -TaskPath $t.Path -ErrorAction SilentlyContinue)) { $gaps.Add("task $($t.Path)$($t.Name)") }
     }
 
     $out = Join-Path $Store 'verify.txt'

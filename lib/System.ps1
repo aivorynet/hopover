@@ -216,12 +216,14 @@ function Assert-Winget {
 }
 
 # What the other installers, the files and the WSL import lean on. It runs before the big copy, so a restart costs little.
-function Import-Base([string]$Store, $Config, [switch]$WhatIf) {
+function Import-Base([string]$Store, $Config, [string[]]$Off, [switch]$WhatIf) {
     $flags = @('--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
     $ids = @(@((Read-Json (Join-Path $Store 'apps\winget.json')).Sources | ForEach-Object { $_.Packages.PackageIdentifier }) +
              @(Read-Json (Join-Path $Store 'apps\extra.json')) | Where-Object { $_ } | Sort-Object -Unique)
     $skip = Get-AppSkip $Store
     $ids = @($ids | Where-Object { $skip -notcontains $_ })
+    # Switched off on the old PC: its lists can come from an earlier run.
+    if ($Off -contains 'apps') { $ids = @() }
     # User-scope packages stay with Import-Apps: it installs them for this user only, like on the old PC.
     $userScope = @(Read-Json (Join-Path $Store 'apps\user-scope.json') | Where-Object { $_ })
     $want = New-Object System.Collections.Generic.List[string]
@@ -230,7 +232,7 @@ function Import-Base([string]$Store, $Config, [switch]$WhatIf) {
             if ($Config.appSkip -notcontains $id -and $userScope -notcontains $id -and -not $want.Contains($id)) { $want.Add($id) }
         }
     }
-    $distros = @(Read-Json (Join-Path $Store 'wsl\distros.json') | Where-Object { $_ })
+    $distros = @(if ($Off -notcontains 'wsl') { Read-Json (Join-Path $Store 'wsl\distros.json') | Where-Object { $_ } })
     $needWsl = $distros.Count -gt 0 -or $ids -contains 'Microsoft.WSL' -or $ids -contains 'Docker.DockerDesktop'
     if ($WhatIf) {
         Write-Note "first, with a stop if Windows needs a restart: $(@(@(if ($needWsl) { 'WSL' }) + @($want)) -join ', ')"

@@ -72,6 +72,7 @@ namespace Hopover.App
         readonly List<string> tickerPaths = new List<string>();
         readonly Dictionary<string, CheckBox> oldSwitches = new Dictionary<string, CheckBox>();
         readonly Dictionary<string, CheckBox> newSwitches = new Dictionary<string, CheckBox>();
+        List<string> doneBefore = new List<string>();        // their switches are off, and that is not a "no"
         readonly Queue<(DateTime At, long Bytes)> rateSamples = new Queue<(DateTime, long)>();
         readonly List<AppRow> installed = new List<AppRow>();
         bool checkpointShown, previewRun, scanDirty, scanMeasuring;
@@ -326,7 +327,8 @@ namespace Hopover.App
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { }
         }
 
-        Dictionary<string, CheckBox> BuildSwitches(string panel, IEnumerable<string> keys, ICollection<string> done)
+        /// <summary>done: an earlier run did it. locked: off on the old PC, so nothing is there to move. off: the user's own earlier "no".</summary>
+        Dictionary<string, CheckBox> BuildSwitches(string panel, IEnumerable<string> keys, ICollection<string> done, ICollection<string> locked = null, ICollection<string> off = null)
         {
             var p = F<StackPanel>(panel);
             p.Children.Clear();
@@ -335,9 +337,15 @@ namespace Hopover.App
             {
                 var content = new StackPanel();
                 content.Children.Add(new TextBlock { Text = SwitchLabels[k] });
-                if (done.Contains(k))
-                    content.Children.Add(new TextBlock { Text = "Done in an earlier run", FontSize = 12, Foreground = (Brush)Window.FindResource("Steel") });
-                var cb = new CheckBox { Style = (Style)Window.FindResource("Switch"), Content = content, IsChecked = !done.Contains(k), Tag = k };
+                bool isLocked = locked != null && locked.Contains(k), isDone = done.Contains(k);
+                string note = isLocked ? "Switched off on the old PC" : isDone ? "Done in an earlier run" : null;
+                if (note != null)
+                    content.Children.Add(new TextBlock { Text = note, FontSize = 12, Foreground = (Brush)Window.FindResource("Steel") });
+                var cb = new CheckBox
+                {
+                    Style = (Style)Window.FindResource("Switch"), Content = content, Tag = k, IsEnabled = !isLocked,
+                    IsChecked = !isLocked && !isDone && (off == null || !off.Contains(k)),
+                };
                 p.Children.Add(cb);
                 map[k] = cb;
             }
@@ -868,7 +876,7 @@ namespace Hopover.App
         }
 
         // ---------- NEW PC ----------
-        sealed class PreparedData { public object Manifest, Apps, Tasks, Extra, UserScope, Choco, Unmatched; public bool Certs; }
+        sealed class PreparedData { public object Manifest, Apps, Tasks, Extra, UserScope, Choco, Unmatched, Steps; public bool Certs; }
 
         // ---------- which apps install on this PC ----------
         readonly ObservableCollection<ChoiceRow> appChoices = new ObservableCollection<ChoiceRow>();
@@ -985,7 +993,7 @@ namespace Hopover.App
                 return new PreparedData
                 {
                     Manifest = read("manifest.json"), Apps = read(@"apps\winget.json"), Tasks = read(@"tasks\tasks.json"), Certs = certs,
-                    Extra = read(@"apps\extra.json"), UserScope = read(@"apps\user-scope.json"), Choco = read(@"apps\choco.json"), Unmatched = read(@"apps\unmatched.json"),
+                    Extra = read(@"apps\extra.json"), UserScope = read(@"apps\user-scope.json"), Choco = read(@"apps\choco.json"), Unmatched = read(@"apps\unmatched.json"), Steps = read("steps.json"),
                 };
             };
             var got = await Task.Run(load);
@@ -1011,6 +1019,11 @@ namespace Hopover.App
                 return;
             }
             from = "link";
+            // What the old PC switched off. Its store can still hold that data from an earlier run: it does not count.
+            var oldOff = new HashSet<string>(Json.List(Json.Get(got.Steps, "Off")).Select(x => x.ToString()));
+            if (oldOff.Contains("apps")) got.Apps = got.Extra = got.UserScope = got.Unmatched = got.Choco = null;
+            if (oldOff.Contains("tasks")) got.Tasks = null;
+            if (oldOff.Contains("certs")) got.Certs = false;
             int appCount = Json.List(Json.Get(got.Apps, "Sources")).Sum(s => Json.List(Json.Get(s, "Packages")).Count());
             // An old PC without winget has no such list: its apps are in the other lists.
             if (appCount == 0) appCount = Json.List(got.Extra).Count() + Json.List(got.UserScope).Count() + Json.List(got.Unmatched).Count();
@@ -1018,20 +1031,22 @@ namespace Hopover.App
             var plan = Json.List(Json.Get(m, "Plan")).ToList();
             long bytes = plan.Sum(p => Json.Long(p, "Bytes"));
             sumApps = appCount; sumBytes = bytes; sumTasks = taskCount;
-            var distros = Json.List(Json.Get(m, "Distros")).Select(x => x.ToString()).Where(x => !x.StartsWith("docker-desktop")).ToList();
+            var distros = Json.List(Json.Get(m, "Distros")).Select(x => x.ToString()).Where(x => !x.StartsWith("docker-desktop") && !oldOff.Contains("wsl")).ToList();
             sumDistros = distros.Count;
             bool moved = File.Exists(Path.Combine(Store, "baseline.json"));
             F<UIElement>("BtnCatchupNow").Visibility = moved ? Visibility.Visible : Visibility.Collapsed;
             SetConnectMsg("Connected to " + Json.Str(m, "Computer") + "." + (moved ? " The move is done: 'Catch up' fetches what changed there since." : ""), false);
             F<TextBlock>("ConnectText").Foreground = (Brush)Window.FindResource("Ink");
             F<TextBlock>("SummaryTitle").Text = Json.Str(m, "Computer") + "  ·  " + Json.Str(m, "User");
-            F<TextBlock>("SummaryText").Text = appCount + " apps  ·  " + Fmt.Size(bytes) + " in " + plan.Count + " chunks  ·  " +
-                                               taskCount + " scheduled tasks" + (distros.Count > 0 ? "  ·  WSL: " + string.Join(", ", distros) : "");
+            F<TextBlock>("SummaryText").Text = (oldOff.Contains("apps") ? "" : appCount + " apps  ·  ") + Fmt.Size(bytes) + " in " + plan.Count + " chunks" +
+                                               (oldOff.Contains("tasks") ? "" : "  ·  " + taskCount + " scheduled tasks") + (distros.Count > 0 ? "  ·  WSL: " + string.Join(", ", distros) : "");
             var state = Json.Read(Path.Combine(Store, "state-import.json"));
             // Files, apps and first installs always run: they skip what is there, and a step list that hides them left 60 apps out.
             var done = Json.List(Json.Get(state, "Done")).Select(x => x.ToString()).Where(x => x != "files" && x != "apps" && x != "base" && x != "startup").ToList();
+            var ownOff = Json.List(Json.Get(Json.Read(Path.Combine(Store, "state-choices.json")), "Off")).Select(x => x.ToString()).ToList();
+            doneBefore = done;
             newSwitches.Clear();
-            foreach (var kv in BuildSwitches("NewSteps", ImportSteps.Select(s => s.Key), done)) newSwitches[kv.Key] = kv.Value;
+            foreach (var kv in BuildSwitches("NewSteps", ImportSteps.Select(s => s.Key), done, oldOff, ownOff)) newSwitches[kv.Key] = kv.Value;
             F<UIElement>("NewCertPanel").Visibility = got.Certs ? Visibility.Visible : Visibility.Collapsed;
             FillAppChoices(got);
             var card = F<FrameworkElement>("ImportCard");
@@ -1084,11 +1099,16 @@ namespace Hopover.App
                 return;
             }
             var args = new List<string> { "import", "-Catchup", "-From", from, "-Store", Store, "-Speed", Speed };
-            // Apps switched off means no installs here too.
-            if (newSwitches.TryGetValue("apps", out var appsSwitch) && appsSwitch.IsChecked != true) { args.Add("-Skip"); args.Add("apps"); }
+            // A step that is switched off stays off here too. The engine adds what the old PC switched off.
+            List<string> steps = null;
+            if (newSwitches.Count > 0)
+            {
+                steps = newSwitches.Where(kv => kv.Value.IsChecked == true || kv.Value.IsEnabled && doneBefore.Contains(kv.Key)).Select(kv => kv.Key).Concat(new[] { "refresh" }).ToList();
+                args.Add("-Only"); args.Add(string.Join(",", steps));
+            }
             previewRun = F<CheckBox>("DrySwitch").IsChecked == true;
             if (previewRun) args.Add("-WhatIf");
-            RunImport(args, CatchupSteps, null, "", "Catching up with the old PC", "PICKING UP THE LAST BOXES");
+            RunImport(args, CatchupSteps, steps, "", "Catching up with the old PC", "PICKING UP THE LAST BOXES");
         }
 
         void RunImport(List<string> args, (string Key, string Label)[] rows, ICollection<string> steps, string certPw, string title, string route)
@@ -1707,7 +1727,8 @@ namespace Hopover.App
                     ShowPage("PageConnect", "New PC");
                     break;
                 case "connect":
-                    foreach (var kv in BuildSwitches("NewSteps", ImportSteps.Select(s => s.Key), new[] { "env" })) newSwitches[kv.Key] = kv.Value;
+                case "connect-off":
+                    foreach (var kv in BuildSwitches("NewSteps", ImportSteps.Select(s => s.Key), page == "connect-off" ? new string[0] : new[] { "env" }, page == "connect-off" ? new[] { "system", "base", "apps", "wsl", "tasks" } : null)) newSwitches[kv.Key] = kv.Value;
                     if (typed >= 0)
                     {
                         // The code while it is typed: nothing is connected yet.

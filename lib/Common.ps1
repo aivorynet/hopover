@@ -43,6 +43,33 @@ function Protect-Folder([string]$Path) {
 
 function Test-GuiChild { [bool]$env:HOPOVER_GUI }
 
+# ---------- which steps the user switched off ----------
+$ExportStepNames = 'apps', 'env', 'system', 'settings', 'certs', 'tasks', 'wsl', 'docker', 'databases'
+$ImportStepNames = 'env', 'system', 'base', 'apps', 'files', 'certs', 'wsl', 'settings', 'docker', 'databases', 'tasks', 'startup'
+
+# steps.json in the store = the switches of the old PC. The new PC and every catch-up follow it: the store can still hold
+# data of an earlier run with the step on. The file goes over the link with the rest of the store.
+function Save-StepChoice([string]$Store, [string[]]$On) {
+    $off = @($ExportStepNames | Where-Object { $On -notcontains $_ })
+    # Two steps exist on the new PC only and live from the data of others.
+    if ($off -contains 'apps' -and $off -contains 'wsl') { $off += 'base' }
+    if ($off -contains 'settings') { $off += 'startup' }
+    Write-Json ([pscustomobject]@{ Off = @($off) }) "$Store\steps.json"
+}
+
+# No file: the old PC runs an earlier Hopover, or the command line. Then nothing counts as switched off.
+function Get-StepsOff([string]$Store) { @((Read-Json "$Store\steps.json").Off | Where-Object { $_ }) }
+
+# state-choices.json = the switches of the new PC. A step that is off because an earlier run did it is not a "no".
+function Save-ImportChoice([string]$Store, [string[]]$On) {
+    $done = @((Read-Json "$Store\state-import.json").Done | Where-Object { $_ -and $_ -notin 'files', 'apps', 'base', 'startup' })
+    $old = Get-StepsOff $Store
+    $off = @($ImportStepNames | Where-Object { $On -notcontains $_ -and $done -notcontains $_ -and $old -notcontains $_ })
+    Write-Json ([pscustomobject]@{ Off = $off }) "$Store\state-choices.json"
+}
+
+function Get-ImportStepsOff([string]$Store) { @((Read-Json "$Store\state-choices.json").Off | Where-Object { $_ }) }
+
 function Expand-PathVars([string]$Path) {
     # Expands %VAR% and leaves unknown vars empty, so "%OneDrive%" on a PC without OneDrive becomes "".
     $out = [regex]::Replace($Path, '%([^%]+)%', {

@@ -65,7 +65,7 @@ Free to use. If it works for you, a review helps a lot.
 
 ## What's new in this version
 
-Better moves from an older Windows 10: Hopover finds your apps by name when the old PC has no winget, it works with older Chocolatey versions, and the checklist names what an older Windows cannot move.
+Hopover now keeps your choices. What you switch off on the old PC shows as switched off on the new PC, and "Catch up" leaves it out too. Your choices also stay after a restart. Update Hopover on both PCs, then prepare the move again on the old PC.
 
 ## Product features (max 20, 200 chars each)
 
@@ -191,7 +191,7 @@ Kostenlos. Wenn der Umzug klappt, hilft eine Bewertung sehr.
 
 ### What's new
 
-Bessere Umzüge von einem älteren Windows 10: Hopover findet deine Apps über den Namen, wenn der alte PC kein winget hat, kommt mit älteren Chocolatey-Versionen zurecht, und die Checkliste nennt, was ein älteres Windows nicht mitgeben kann.
+Hopover merkt sich jetzt deine Auswahl. Was du am alten PC ausschaltest, ist auch am neuen PC aus, und "Catch up" lässt es ebenfalls weg. Die Auswahl bleibt auch nach einem Neustart. Aktualisiere Hopover auf beiden PCs und bereite den Umzug am alten PC noch einmal vor.
 
 ### Product features
 

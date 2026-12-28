@@ -121,6 +121,10 @@ User steps: `README.md`.
   `PROGRESS done total runBytes`, `STORE bytes files path` (store copy), `SHARE pc|user|ips`, `DETAIL step text` (live line under a step), `END ...`.
 - "Choose apps" on the new PC writes the unticked keys to `apps\skip.json` (winget id, `choco:id`, `name:text`); `Get-AppSkip` applies them in the installs and in verify.
 - Catch-up never moves a local-only file: it cannot tell a file deleted on the old PC from one that an app or install made here (2026-11-06: it moved 62,859 files of installed apps to `removed-on-old-pc`). It logs `GONE` and the file stays.
+- Switched-off steps (2026-12-28, report of a user: the new PC showed every switch on; and "Catch up" ran without the choice, so it moved env, logins, settings and tasks
+  that were off): `steps.json` in the store = the old PC's choice, written by a GUI export (with `base` and `startup`, which live from other steps). The refresh, the import and the catch-up
+  follow it, also when the store holds older data; the new PC shows those switches locked. `state-choices.json` = the new PC's own choice (not copied; "done earlier" is no "no"). No file = all on
+  (an old PC before 1.1.43). Test: `tests\steps-test.ps1` (real `Invoke-Export`/`Invoke-Import`, stand-ins for everything else, safe to run).
 - Missing engine files (2026-12-19, user report: Store 1.1.38, `hopover.ps1` not found and no `%LOCALAPPDATA%\Hopover` at all: very likely the package redirect on a start that is already elevated; not reproduced here, an elevated start on Paul's PC is not redirected; the user reported on 2026-12-20 that it is fixed): `EngineFiles.Repair` unpacks them again
   before every engine start; a file that does not stay, or a script that AMSI refuses, shows the antivirus dialog (`EngineRun.OnBlocked`). The splash does the same for `Hopover.exe`.
   A packaged start always goes on in the LocalCache copy, also when it is elevated already.

@@ -13,7 +13,7 @@ namespace Hopover.App
     /// </summary>
     static class Screenshots
     {
-        static readonly string[] AllPages = { "pledge", "welcome", "scan-reading", "scan", "share", "connect", "import", "checkpoint", "done", "done-paid", "pledge-signed", "share-waiting", "connect-noroute", "antivirus" };
+        static readonly string[] AllPages = { "pledge", "welcome", "scan-reading", "scan", "share", "connect", "import", "checkpoint", "done", "done-paid", "pledge-signed", "share-waiting", "connect-noroute", "connect-off", "antivirus" };
         // HOPOVER_SHOT_TRAILER=1: the states of the Store trailer (packaging\trailer), invented sample data, and a
         // <page>.json next to each PNG with the boxes of the named elements (the trailer camera aims at them).
         static readonly string[] TrailerPages = { "welcome", "scan-reading", "scan-all", "scan", "share-open", "connect-0", "connect-1", "connect-2", "connect-3", "connect", "import-8", "import-23", "import-42", "import-61", "import-78", "checkpoint", "done" };
