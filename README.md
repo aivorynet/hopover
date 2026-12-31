@@ -29,6 +29,8 @@ Hopover is a Windows migration tool. Use it when you get a new PC and want it to
 
 No Store on that PC? **[Download Hopover.exe](https://github.com/aivorynet/hopover/releases/latest/download/Hopover.exe)** and run it. There's nothing to install. This exe isn't code-signed yet, so Windows shows "Windows protected your PC" the first time. Click **More info**, then **Run anyway**.
 
+Prefer the command line? `winget install Aivory.Hopover` gets you the same exe.
+
 ## What it does
 
 - **Your apps** come back through winget, Chocolatey and the Store. No installer left? The program moves as a folder.

@@ -45,7 +45,7 @@ User steps: `README.md`.
   `hop.ilscipio.com` (meeting point) stays: old exes use it.
 - GitLab (`ilscipio/projects/hopover`) is the source. GitHub `aivorynet/hopover` (public, moved from ilscipio, old URLs redirect)
   is a mirror of it: change code on GitLab only.
-- winget id `Aivory.Hopover` (portable). `Ilscipio.Hopover` (PR 471457) is closed. Each release needs a new manifest in microsoft/winget-pkgs.
+- winget id `Aivory.Hopover` (portable). 1.1.43 live since 2026-12-31 (PR 484857); the README names it. `Ilscipio.Hopover` (PR 471457) is closed. Each release needs a new manifest in microsoft/winget-pkgs.
 - Microsoft Store: "Hopover by AIVory" (9MXW03T66MRB, AIVory account; "Hopover" is held by the ilscipio account). MSIX from
   `packaging\msix\build-msix.ps1` (only runFullTrust, alias `hopover.exe`); upload the .msix in Partner Center,
   it signs it. A packaged start copies the exe to `%LOCALAPPDATA%\Packages\<PFN>\LocalCache\Hopover` (a real path, no
